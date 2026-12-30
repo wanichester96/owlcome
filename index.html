@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wanni, a little portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFFBF2;--ink:#2B2118;--gold:#B9975B}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;overflow-x:hidden}
+#film{position:relative;height:100vh;height:100dvh;overflow:hidden;background:var(--bg)}
+#amb,#fx,#white{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#amb{filter:blur(60px);opacity:.6;transform:scale(1.25)}
+.wash{position:absolute;inset:0;background:radial-gradient(circle,transparent 30%,rgba(255,251,242,.55))}
+.stage{position:absolute;top:0;bottom:0;left:50%;translate:-50% 0;width:min(100vw,56.25vh);width:min(100vw,56.25dvh);container-type:size}
+.vids{position:absolute;inset:0;box-shadow:0 0 80px rgba(43,33,24,.22)}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;opacity:0;transition:opacity 0s .5s;pointer-events:none}
+video.prev{opacity:1;z-index:1}
+video.on{opacity:1;z-index:2;transition:opacity .5s}
+.ui{position:absolute;inset:0;z-index:3;font-size:clamp(10px,min(4.1cqw,2.2cqh),17px)}
+.sec{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:.6em;padding:5.5em 1.2em 3.5em;pointer-events:none}
+.glass{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.75);border-radius:24px;box-shadow:0 18px 50px rgba(43,33,24,.18)}
+.sec .glass{padding:1.6em 1.4em;text-align:center;opacity:0;visibility:hidden;filter:blur(12px);transform:translateY(28px);transition:.7s;animation:float 6s ease-in-out infinite}
+.sec.show .glass{opacity:1;visibility:visible;filter:blur(0);transform:none;pointer-events:auto}
+@keyframes float{50%{translate:0 -7px}}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;line-height:1.05}
+h1{font-size:2.7em}h2{font-size:2.2em}h3{font-size:1.6em}
+p{line-height:1.6;font-size:.95em;margin-top:.6em}
+.sub{font-weight:600}
+.btn{display:block;font:600 .9em Manrope,sans-serif;color:var(--ink);text-decoration:none;border:1px solid var(--gold);border-radius:99px;padding:.75em 1.1em;background:rgba(255,251,242,.7);cursor:pointer;margin-top:.8em;transition:background .25s}
+.btn:hover{background:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.wide{width:100%;max-width:23em}
+#works .glass{width:80%}
+.thumb{aspect-ratio:4/3;border-radius:14px;margin-top:1em;background:linear-gradient(140deg,#fff6df,#d9bd86)}
+.card{display:none}.card.cur{display:block}
+.row{display:flex;justify-content:space-between;align-items:center;gap:.5em}
+#socials .glass{flex:1;max-width:12.5em;min-height:17em;padding:1.4em .8em;display:flex;flex-direction:column;justify-content:space-between}
+#socials .glass:nth-child(2){animation-delay:-3s}
+nav{position:fixed;z-index:10;top:calc(12px + env(safe-area-inset-top));left:50%;translate:-50% 0;display:flex;padding:5px;border-radius:99px;white-space:nowrap}
+nav button{border:0;background:none;color:var(--ink);font:600 13px Manrope,sans-serif;padding:8px 13px;border-radius:99px;cursor:pointer}
+nav button.act,nav button:hover{background:rgba(185,151,91,.3)}
+.dots{position:fixed;z-index:10;right:8px;top:50%;translate:0 -50%;display:grid;gap:6px}
+.dots button{width:22px;height:22px;border:0;background:none;cursor:pointer}
+.dots button::after{content:"";display:block;width:9px;height:9px;margin:auto;border-radius:99px;border:1.5px solid var(--gold);background:#fff9;transition:.3s}
+.dots .act::after{height:22px;background:var(--gold)}
+#hint{position:absolute;z-index:5;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;translate:-50% 0;padding:9px 20px;font-size:13px;font-weight:600;animation:pulse 1.8s ease-in-out infinite;transition:opacity .4s,visibility .4s}
+@keyframes pulse{50%{transform:translateY(6px);box-shadow:0 0 24px var(--gold)}}
+#hint.gone{opacity:0;visibility:hidden}
+#white{z-index:2;background:#fff;opacity:0}
+footer{position:absolute;bottom:2em;width:100%;text-align:center;font:600 1.3em 'Cormorant Garamond',serif;opacity:0;transition:opacity .6s}
+footer.show{opacity:1}
+#fx{z-index:4}
+#load{position:fixed;inset:0;z-index:20;background:#fff;display:grid;place-content:center;text-align:center;padding:30px;font:600 1.6rem 'Cormorant Garamond',serif;transition:opacity .8s,visibility .8s}
+#load.done{opacity:0;visibility:hidden}
+@media(max-width:767px){
+ .stage{width:100%}
+ video{object-fit:cover}
+ .dots{right:2px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}#fx{display:none}}
+</style>
+</head>
+<body>
+<div id="load" role="status">Opening your letter...</div>
+
+<nav class="glass" aria-label="Sections">
+ <button data-i="0">About</button><button data-i="1">Works</button><button data-i="2">Socials</button><button data-i="3">Contact</button>
+</nav>
+<div class="dots">
+ <button data-i="0" aria-label="Chapter 1: About"></button><button data-i="1" aria-label="Chapter 2: Works"></button><button data-i="2" aria-label="Chapter 3: Socials"></button><button data-i="3" aria-label="Chapter 4: Contact"></button>
+</div>
+
+<main id="film">
+ <canvas id="amb" width="36" height="64"></canvas>
+ <div class="wash"></div>
+ <div class="stage">
+  <div class="vids">
+   <video data-src="clip1-owl.mp4" muted playsinline webkit-playsinline preload="auto"></video>
+   <video data-src="clip2-castle.mp4" muted playsinline webkit-playsinline preload="auto"></video>
+   <video data-src="clip3-book.mp4" muted playsinline webkit-playsinline preload="auto"></video>
+   <video data-src="clip4-wand.mp4" muted playsinline webkit-playsinline preload="auto"></video>
+  </div>
+ </div>
+ <div id="white"></div>
+ <div class="stage" style="z-index:3">
+  <div class="ui">
+   <!-- EDIT YOUR TEXT AND LINKS BELOW -->
+   <section class="sec" id="about">
+    <div class="glass wide">
+     <h1>Hello, I'm Wanni</h1>
+     <p class="sub">Newbie vibe coder</p>
+     <p>About Me: a few lines about who you are, what you love making and what you're learning right now.</p>
+    </div>
+   </section>
+
+   <section class="sec" id="works">
+    <div class="glass">
+     <h2>Selected Works</h2>
+     <div aria-live="polite">
+      <article class="card cur"><div class="thumb"></div><h3>Project One</h3><p>A short line about what you built.</p></article>
+      <article class="card"><div class="thumb"></div><h3>Project Two</h3><p>A short line about what you built.</p></article>
+      <article class="card"><div class="thumb"></div><h3>Project Three</h3><p>A short line about what you built.</p></article>
+     </div>
+     <div class="row">
+      <button class="btn" data-step="-1">Prev</button><span id="count">1 of 3</span><button class="btn" data-step="1">Next</button>
+     </div>
+    </div>
+   </section>
+
+   <section class="sec" id="socials" aria-label="Other Works">
+    <div class="glass"><h3>TikTok Affiliate</h3><p>Finds and reviews I share on TikTok.</p><a class="btn" href="#">Visit TikTok</a></div>
+    <div class="glass"><h3>Instagram</h3><p>Behind the scenes and daily bits.</p><a class="btn" href="#">Visit Instagram</a></div>
+   </section>
+
+   <section class="sec" id="contact">
+    <div class="glass wide">
+     <h2>Let's Work Together</h2>
+     <a class="btn" href="#">WhatsApp</a>
+     <a class="btn" href="#">Instagram</a>
+     <a class="btn" href="mailto:hello@example.com">Email</a>
+    </div>
+   </section>
+   <footer>Wanni © 2026</footer>
+  </div>
+ </div>
+ <canvas id="fx"></canvas>
+ <div id="hint" class="glass">Scroll</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const vids=$$('video'),load=$('#load');
+// [show, hide] as a fraction of total scroll, timed to the footage
+const ranges={about:[.15,.238],works:[.39,.488],socials:[.663,.74],contact:[.83,.95]};
+const stops=[.19,.45,.71,.89];
+
+// Preload. A blob copy makes seeking reliable on servers without range support.
+vids.forEach(async v=>{
+ let src=v.dataset.src;
+ if(location.protocol.startsWith('http')){
+  try{const r=await fetch(src);if(r.ok)src=URL.createObjectURL(await r.blob())}catch(e){}
+ }
+ v.src=src;v.load();
+});
+const ready=()=>load.classList.add('done');
+['loadeddata','canplaythrough'].forEach(e=>vids[0].addEventListener(e,ready,{once:true}));
+// iOS may hold back frame data until playback is requested
+vids[0].addEventListener('loadedmetadata',()=>vids[0].play().then(()=>{vids[0].pause();ready()}).catch(ready),{once:true});
+vids[0].addEventListener('error',()=>load.textContent="Couldn't open clip1-owl.mp4. Keep the four videos in the same folder as this page.");
+addEventListener('touchstart',()=>vids.forEach(v=>v.play().then(()=>v.pause()).catch(()=>{})),{once:true,passive:true});
+
+gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ignoreMobileResize:true});
+history.scrollRestoration='manual';
+const lenis=new Lenis({lerp:.09});
+lenis.on('scroll',ScrollTrigger.update);
+gsap.ticker.add(t=>lenis.raf(t*1000));
+gsap.ticker.lagSmoothing(0);
+const st=ScrollTrigger.create({trigger:'#film',start:'top top',end:()=>'+='+innerHeight*8,pin:true,invalidateOnRefresh:true});
+
+$$('[data-i]').forEach(b=>b.onclick=()=>lenis.scrollTo(st.start+stops[b.dataset.i]*(st.end-st.start),{duration:1.8}));
+
+let project=0;
+$$('[data-step]').forEach(b=>b.onclick=()=>{
+ project=(project+ +b.dataset.step+3)%3;
+ $$('.card').forEach((c,i)=>c.classList.toggle('cur',i===project));
+ $('#count').textContent=(project+1)+' of 3';
+});
+
+const amb=$('#amb').getContext('2d'),fx=$('#fx'),f=fx.getContext('2d');
+const size=()=>{fx.width=fx.clientWidth;fx.height=fx.clientHeight};
+addEventListener('resize',size);size();
+const dust=Array.from({length:45},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.8+.6,s:Math.random()+.3}));
+let active=-1;
+
+gsap.ticker.add(time=>{
+ const p=st.progress,i=Math.min(3,Math.floor(p*4)),t=p*4-i,v=vids[i];
+ if(i!==active){
+  vids.forEach((x,n)=>{x.classList.toggle('on',n===i);x.classList.toggle('prev',n===active)});
+  active=i;
+  $$('[data-i]').forEach(b=>b.classList.toggle('act',+b.dataset.i===i));
+ }
+ if(v.duration&&!v.seeking){
+  const target=Math.min(t,1)*(v.duration-.05);
+  if(Math.abs(v.currentTime-target)>.02)v.currentTime=target;
+ }
+ if(v.readyState>1){amb.globalAlpha=.1;amb.drawImage(v,0,0,36,64)}
+ for(const id in ranges){
+  const el=document.getElementById(id),on=p>=ranges[id][0]&&p<ranges[id][1];
+  el.classList.toggle('show',on);el.inert=!on;
+ }
+ $('#white').style.opacity=Math.max(0,Math.min(1,(p-.95)/.04));
+ $('footer').classList.toggle('show',p>.975);
+ $('#hint').classList.toggle('gone',p>.008);
+ f.clearRect(0,0,fx.width,fx.height);
+ f.fillStyle='#B9975B';
+ for(const d of dust){
+  const y=((d.y-time*.012*d.s)%1+1)%1;
+  f.globalAlpha=.25+.35*Math.sin(time*2*d.s+d.x*9)**2;
+  f.beginPath();f.arc(d.x*fx.width+Math.sin(time*d.s)*12,y*fx.height,d.r,0,7);f.fill();
+ }
+});
+</script>
+</body>
+</html>
