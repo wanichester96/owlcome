@@ -55,9 +55,6 @@ em{font-style:italic;font-size:1.08em}
 #socials .btn{margin-top:32px}
 
 /* contact: the <em>round door</em> */
-.spark{position:absolute;color:#f1d9a0;animation:tw 3s ease-in-out infinite;pointer-events:none}
-@keyframes tw{50%{opacity:.2}}
-
 nav{position:fixed;z-index:10;top:calc(14px + env(safe-area-inset-top,0px));left:50%;translate:-50% 0;display:flex;padding:4px;white-space:nowrap}
 nav,#hint.glass{border-radius:999px}
 nav button{position:relative;border:0;background:none;color:inherit;padding:10px 9px 10px 11px;border-radius:99px;cursor:pointer;letter-spacing:.2em;transition:color .3s}
@@ -126,7 +123,7 @@ video.on{transition:opacity .5s,transform .9s}
 .sway{transform-origin:50% 50%}
 #about.show .sway{animation:breathe 6s ease-in-out infinite}
 @keyframes breathe{50%{rotate:.4deg;translate:0 4px}}
-.fabric{background:center/cover no-repeat;opacity:.9;filter:drop-shadow(0 4px 8px rgba(58,46,34,.4));transform-origin:50% 50%}
+.fabric{width:100%;height:100%;opacity:.9;transform-origin:50% 50%}
 .veil{inset:2% 3%;background:rgba(255,248,236,.32);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);-webkit-mask-image:radial-gradient(ellipse,#000 54%,transparent 71%);mask-image:radial-gradient(ellipse,#000 54%,transparent 71%)}
 /* contact: the round door */
 .inner{position:absolute;inset:10% 15.5%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;line-height:1.55;font-size:1rem;text-shadow:0 0 6px var(--ivory),0 0 12px var(--ivory)}
@@ -142,18 +139,27 @@ video.on{transition:opacity .5s,transform .9s}
  .lh h1::after{display:none}
  .photo{width:40px;height:48px}
 }
-/* liquid glass: contact arch, its buttons, top nav */
-.liquid,#contact .btn{background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 45%,rgba(255,214,150,.12));-webkit-backdrop-filter:blur(14px) saturate(1.6) brightness(1.08);backdrop-filter:blur(14px) saturate(1.6) brightness(1.08);border:1px solid rgba(255,255,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -12px 24px rgba(255,200,120,.15),0 24px 48px rgba(0,0,0,.25);color:var(--ivory);text-shadow:0 1px 3px rgba(30,18,8,.85),0 0 14px rgba(30,18,8,.6)}
-nav.liquid{background:rgba(40,26,14,.2);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);border-color:rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 10px 28px rgba(0,0,0,.22)}
+/* liquid glass nav */
+nav.liquid{color:var(--ivory);text-shadow:0 1px 3px rgba(30,18,8,.85),0 0 14px rgba(30,18,8,.6);background:rgba(40,26,14,.2);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);border:1px solid rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 10px 28px rgba(0,0,0,.22)}
 nav.liquid.day{color:var(--ink);text-shadow:none;background:rgba(185,151,91,.18)}
-.door{grid-column:3/11;position:relative;border-radius:999px 999px 24px 24px;padding:56px 20px 32px;text-align:center;visibility:hidden;transform-origin:50% 100%}
-#contact.show .door{pointer-events:auto}
-.door::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,transparent 7%,rgba(255,255,255,.5) 14%,rgba(255,255,255,.08) 24%,transparent 36%)}
-.door p{margin-bottom:32px;font-size:1.1em}
-#contact .btn{position:relative;margin-top:20px;min-height:48px;background:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 20px rgba(0,0,0,.2);letter-spacing:.2em;padding-inline:8px;transition:transform .25s,background .25s,box-shadow .25s}
-#contact .btn:hover,#contact .btn:active{background:rgba(255,255,255,.32);transform:translateY(-2px);box-shadow:inset 0 1px 0 #fff,0 0 22px rgba(255,205,110,.75)}
-@media(max-width:767px){.door{grid-column:2/12}}
-@container (max-height:700px){.door{padding-block:40px 20px}.door p{margin-bottom:12px}#contact .btn{margin-top:12px;min-height:42px}}
+/* contact: floating text and two glass bubbles, no panel */
+.magic{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:32px;text-align:center}
+.knock{max-width:18ch;font:italic 500 1.6rem/1.35 var(--serif);color:#FFF6E0;text-shadow:0 0 12px rgba(255,196,86,.9),0 0 32px rgba(255,170,60,.55),0 2px 8px rgba(0,0,0,.35);opacity:0}
+#contact.show .knock{animation:glow 3s ease-in-out infinite}
+@keyframes glow{50%{text-shadow:0 0 18px rgba(255,196,86,1),0 0 46px rgba(255,170,60,.85),0 2px 8px rgba(0,0,0,.35)}}
+.orbs{position:relative;display:flex;justify-content:center;gap:28px;--orb:72px}
+.pop{position:relative;width:var(--orb);visibility:hidden}
+.bob{display:flex;flex-direction:column;align-items:center;gap:10px}
+#contact.show .bob{animation:bob 2.8s ease-in-out infinite alternate}
+#contact.show .pop+.pop .bob{animation-duration:3.5s;animation-delay:-1.7s}
+@keyframes bob{to{translate:0 -6px}}
+.orb{display:grid;place-items:center;width:var(--orb);height:var(--orb);border-radius:50%;color:var(--ivory);border:1px solid rgba(255,255,255,.55);background:linear-gradient(135deg,rgba(255,255,255,.32),rgba(255,255,255,.16) 40%,rgba(255,214,150,.14));-webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);box-shadow:inset 0 2px 1px rgba(255,255,255,.75),inset 0 -10px 18px rgba(255,200,120,.18),0 0 24px rgba(255,190,80,.45);transition:scale .25s,box-shadow .25s}
+#contact.show .orb{pointer-events:auto}
+.orb:hover,.orb:active{scale:1.08;box-shadow:inset 0 2px 1px #fff,0 0 40px 6px rgba(255,190,80,.8)}
+.orb svg{width:46%;height:46%;filter:drop-shadow(0 1px 3px rgba(40,22,6,.7))}
+.orbs small{font:600 9px/1 var(--sans);letter-spacing:.3em;text-indent:.3em;color:#FFF6E0;text-shadow:0 0 8px rgba(255,196,86,.95),0 1px 3px rgba(0,0,0,.7)}
+.pop i{position:absolute;left:calc(50% - 6px);top:calc(var(--orb) / 2 - 8px);font-style:normal;color:#ffe3a1;text-shadow:0 0 8px #ffbe50;opacity:0;pointer-events:none}
+@media(min-width:768px){.orbs{--orb:84px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}#fx{display:none}}
 </style>
 </head>
@@ -185,7 +191,7 @@ nav.liquid.day{color:var(--ink);text-shadow:none;background:rgba(185,151,91,.18)
    <!-- EDIT YOUR TEXT AND LINKS BELOW -->
    <section class="sec" id="about">
     <div class="lace"><div class="sway">
-     <div class="fabric" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
+     <canvas class="fabric" aria-hidden="true"></canvas><div class="veil" aria-hidden="true"></div>
      <div class="inner">
      <div class="lh"><div class="eb"><p class="eye">01 / 04</p><p class="eye">✧ Wanichester, a portfolio after dark</p></div><h1>About Me</h1></div>
      <div class="photo"><span>W</span><img src="profile.jpg" alt="Portrait of Wanni" onerror="this.remove()"></div>
@@ -221,11 +227,18 @@ nav.liquid.day{color:var(--ink);text-shadow:none;background:rgba(185,151,91,.18)
 
    <section class="sec" id="contact">
     <header><p class="eye">04 / 04 · Say hello</p><h2>Contact Me</h2></header>
-    <div class="door liquid">
-     <span class="spark" style="top:8%;left:-6%">✦</span><span class="spark" style="top:30%;right:-7%;animation-delay:-.8s">✦</span><span class="spark" style="bottom:12%;left:-8%;animation-delay:-1.6s">✧</span><span class="spark" style="top:-5%;right:18%;animation-delay:-1.2s">✧</span>
-     <p>Knock on the round door. I'd love to hear your idea.</p>
-     <a class="btn" href="https://wa.me/wanichester?s=p" target="_blank" rel="noopener">WhatsApp me</a>
-     <a class="btn" href="mailto:syafawanniazmi@gmail.com">Email me</a>
+    <div class="magic">
+     <p class="knock">Knock on the round door. I'd love to hear your idea.</p>
+     <div class="orbs">
+      <div class="pop"><div class="bob">
+       <a class="orb" href="https://wa.me/wanichester?s=p" target="_blank" rel="noopener" aria-label="WhatsApp me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.4-4.5A9 9 0 1 1 7.800 19.700z"/><path fill="currentColor" stroke="none" d="M9 7.500c.4-.3.900-.2 1.100.200l.900 2.100-.800 1.200c.8 1.600 2 2.800 3.600 3.500l.9-1.1 2.100 1c.3.800-.3 2-1.300 2.400-1 .4-3.200.1-5.200-1.900s-2.600-3.900-2.300-5.100c.2-1 .6-1.900 1-2.300z"/></svg></a>
+       <small aria-hidden="true">WHATSAPP</small>
+      </div><i aria-hidden="true">✦</i><i aria-hidden="true">✦</i><i aria-hidden="true">✦</i><i aria-hidden="true">✦</i></div>
+      <div class="pop"><div class="bob">
+       <a class="orb" href="mailto:syafawanniazmi@gmail.com" aria-label="Email me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.500" width="18" height="13" rx="2"/><path d="M3.500 7l8.500 6.500L20.500 7"/></svg></a>
+       <small aria-hidden="true">EMAIL</small>
+      </div><i aria-hidden="true">✦</i><i aria-hidden="true">✦</i><i aria-hidden="true">✦</i><i aria-hidden="true">✦</i></div>
+     </div>
     </div>
    </section>
    <footer><p>© 2026 Wanichester. All rights reserved.</p><button class="btn" id="top">Back to top ↑</button></footer>
@@ -243,7 +256,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const vids=$$('video'),load=$('#load');
 // [show, hide] as a fraction of total scroll, timed to the footage
 const ranges={about:[.153,.218],works:[.425,.497],socials:[.662,.745],contact:[.84,.945]};
-const stops=[.19,.46,.71,.89];
+const stops=[.19,.46,.71,.925];
 // share of each chapter used to play its clip; the rest holds the last frame under the panel
 const playFor=[1,.7,.8,1];
 
@@ -273,7 +286,6 @@ const st=ScrollTrigger.create({trigger:'#film',start:'top top',end:()=>'+='+inne
 
 // Lace texture: local file first, hosted copy as fallback
 const lace=new Image();
-lace.onload=()=>$('.fabric').style.backgroundImage=`url("${lace.src}")`;
 lace.onerror=()=>{lace.onerror=null;lace.src='https://d2ol7oe51mr4n9.cloudfront.net/user_3NhToTfLSsdV0wcH5ftIoeP9eqS/eb4943d4-a866-4d72-827f-2d23277c17b2.png'};
 lace.src='lace-full.png';
 
@@ -305,14 +317,24 @@ gsap.matchMedia().add({calm:'(prefers-reduced-motion: reduce)',full:'(prefers-re
  return()=>{el.style.filter='none'};
 });
 
-// Contact arch rises out of the book glow, scrubbed (total scroll = 8 screens)
+// Contact: text glows in, then the bubbles pop from the wand glow. Total scroll = 8 screens.
+const POP=.882; // raise or lower to match the end of the wand swirl
 gsap.matchMedia().add({calm:'(prefers-reduced-motion: reduce)',full:'(prefers-reduced-motion: no-preference)'},ctx=>{
- const el=$('.door'),calm=ctx.conditions.calm,soft={blur:calm?0:10};
- const paint=()=>el.style.filter=soft.blur>.05?`blur(${soft.blur}px)`:'none';
- gsap.timeline({defaults:{ease:'none'},onUpdate:paint,scrollTrigger:{start:()=>innerHeight*8*.825,end:()=>innerHeight*8*.945,scrub:.5,invalidateOnRefresh:true}})
-  .fromTo(el,{autoAlpha:0,scale:calm?1:.92,y:calm?0:60},{autoAlpha:1,scale:1,y:0,duration:.05},0)
-  .to(soft,{blur:0,duration:.05},0)
-  .to(el,{autoAlpha:0,duration:.015},.105);
+ const calm=ctx.conditions.calm,pops=$$('.pop'),soft=pops.map(()=>({blur:calm?0:8})),from=.84,span=.105;
+ const paint=()=>pops.forEach((el,n)=>el.style.filter=soft[n].blur>.05?`blur(${soft[n].blur}px)`:'none');
+ const tl=gsap.timeline({defaults:{ease:'none'},onUpdate:paint,scrollTrigger:{start:()=>innerHeight*8*from,end:()=>innerHeight*8*(from+span),scrub:.5,invalidateOnRefresh:true}});
+ tl.fromTo('.knock',{opacity:0,y:calm?0:14},{opacity:1,y:0,duration:.022},.004);
+ pops.forEach((el,n)=>{
+  const at=POP-from+n*.006; // WhatsApp first, then Email
+  if(calm){tl.fromTo(el,{autoAlpha:0},{autoAlpha:1,duration:.02},at);return}
+  const toCentre=()=>el.parentNode.clientWidth/2-(el.offsetLeft+el.offsetWidth/2),stars=el.querySelectorAll('i');
+  tl.fromTo(el,{autoAlpha:0,scale:0,x:toCentre,y:30},{autoAlpha:1,scale:1.15,x:0,y:0,duration:.017,ease:'sine.out'},at)
+   .to(el,{scale:1,duration:.008,ease:'sine.inOut'},at+.017)
+   .to(soft[n],{blur:0,duration:.014},at)
+   .fromTo(stars,{x:0,y:0},{x:i=>[-48,46,-36,40][i],y:i=>[-40,-34,34,42][i],duration:.022,ease:'power2.out'},at+.008)
+   .to(stars,{keyframes:{opacity:[0,1,0]},duration:.022},at+.008);
+ });
+ tl.to('.magic',{autoAlpha:0,duration:.01},.095).set({},{},span);
  paint();
 });
 
@@ -357,6 +379,25 @@ const size=()=>{fx.width=fx.clientWidth;fx.height=fx.clientHeight};
 addEventListener('resize',size);size();
 const dust=Array.from({length:45},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.8+.6,s:Math.random()+.3}));
 let active=-1;
+// Lace drawn in thin strips so it moves like cloth; it flaps harder while folding
+const cloth=$('.fabric'),c=cloth.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)');
+function drape(time){
+ const d=Math.min(devicePixelRatio,1.5),w=Math.round(cloth.clientWidth*d),h=Math.round(cloth.clientHeight*d);
+ if(!lace.naturalWidth||!w)return;
+ if(cloth.width!==w||cloth.height!==h){cloth.width=w;cloth.height=h}
+ const t=still.matches?0:time,gust=still.matches?0:1+3*Math.max(0,1-gsap.getProperty('.lace','scaleX'));
+ // cover-fit the texture, leaving a small margin for the ripple
+ const lw=w*.95,lh=h*.98,k=Math.max(lw/lace.naturalWidth,lh/lace.naturalHeight),sw=lw/k,sh=lh/k,sx=(lace.naturalWidth-sw)/2,sy=(lace.naturalHeight-sh)/2,n=64;
+ c.clearRect(0,0,w,h);
+ for(let i=0;i<n;i++){
+  const q=i/n,x=Math.sin(q*8-t*1.8)*w*.008*(.3+q)*gust,y=Math.sin(q*5+t*1.3)*d*1.5*gust;
+  c.drawImage(lace,sx,sy+q*sh,sw,sh/n,(w-lw)/2+x,(h-lh)/2+q*lh+y,lw,lh/n+1);
+ }
+ // soft folds drifting across the weave
+ const g=c.createLinearGradient(0,0,w,h*.3),o=(t*.035)%.25;
+ for(let j=0;j<=8;j++)g.addColorStop(Math.min(1,Math.max(0,j/8+o-.125)),j%2?'rgba(105,80,48,.3)':'rgba(255,255,255,.18)');
+ c.globalCompositeOperation='source-atop';c.fillStyle=g;c.fillRect(0,0,w,h);c.globalCompositeOperation='source-over';
+}
 // Glide the nav capsule to the current chapter
 function slide(){
  const b=$$('nav button')[Math.max(active,0)],pill=$('.pill');
@@ -372,6 +413,7 @@ gsap.ticker.add(time=>{
   $$('[data-i]').forEach(b=>b.classList.toggle('act',+b.dataset.i===i&&!b.classList.contains('btn')));
   slide();
  }
+ if($('.lace').style.visibility!=='hidden')drape(time);
  if(v.duration&&!v.seeking){
   const target=Math.min(t/playFor[i],1)*(v.duration-.05);
   if(Math.abs(v.currentTime-target)>.02)v.currentTime=target;
