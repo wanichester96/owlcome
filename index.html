@@ -75,6 +75,20 @@ footer .btn{display:inline-flex;margin-top:32px}
 /* entrance: frost-writing film, crossfading into chapter 1 */
 #loader{position:fixed;inset:0;z-index:9999;background:#eef3f5;touch-action:none;cursor:pointer}
 #loadVid{position:static;display:block;width:100%;height:100vh;height:100dvh;object-fit:cover;object-position:center;opacity:1;transform:none;transition:none}
+/* snow branch progress bar */
+.snowbar{position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));translate:-50% 0;width:min(72vw,420px);display:flex;align-items:center;gap:12px;pointer-events:none}
+.branch{position:relative;flex:1;aspect-ratio:900/113;--p:0%}
+.branch::before,.drift{content:"";position:absolute;inset:0;background:var(--twig) center/100% 100% no-repeat}
+.branch::before{opacity:.38;filter:grayscale(1) brightness(1.5)}
+.drift{clip-path:inset(-10px calc(100% - var(--p)) -10px 0);filter:drop-shadow(0 0 5px #fff) drop-shadow(0 2px 3px rgba(60,40,20,.35))}
+.owl{position:absolute;left:var(--p);bottom:52%;width:58px;height:58px;margin-left:-29px;background:var(--sprite) 0 25%/800% 500% no-repeat;filter:drop-shadow(0 2px 4px rgba(60,40,25,.6));transform-origin:50% 100%}
+.pct{min-width:3.2em;text-align:right;font:1.35rem/1 'Pinyon Script',cursive;color:#6b4a30;text-shadow:0 0 6px #fff,0 0 12px #fff}
+.print{position:absolute;top:30%;width:5px;height:3px;margin-left:-2px;border-radius:50%;background:rgba(96,120,145,.6);animation:fadeprint 1.8s forwards}
+@keyframes fadeprint{to{opacity:0}}
+.snowbar.done .owl{animation:shake .45s ease-in-out}
+@keyframes shake{20%,60%{rotate:-16deg}40%,80%{rotate:16deg}}
+.flake{position:absolute;left:100%;top:-16px;font:normal 11px/1 serif;color:#fff;text-shadow:0 0 5px #9cc4e8;animation:burst .85s ease-out forwards}
+@keyframes burst{to{translate:var(--x) var(--y);rotate:120deg;opacity:0}}
 #warm{position:fixed;inset:0;z-index:9;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,226,178,.55),rgba(255,190,120,.2) 70%,transparent)}
 body nav{transition:opacity .8s,translate .8s,visibility .8s}
 body.loading nav{opacity:0;visibility:hidden;translate:-50% -18px}
@@ -174,6 +188,13 @@ nav.liquid.day{color:var(--ink);text-shadow:none;background:rgba(185,151,91,.18)
 <body class="loading">
 <div id="loader">
  <video id="loadVid" src="loading.mp4" autoplay muted playsinline webkit-playsinline preload="auto"></video>
+ <div class="snowbar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100">
+  <div class="branch">
+   <div class="drift"></div>
+   <div class="owl" aria-hidden="true"></div>
+  </div>
+  <span class="pct" aria-hidden="true">0%</span>
+ </div>
 </div>
 <div id="warm" aria-hidden="true"></div>
 
@@ -301,14 +322,58 @@ const film=$('#loadVid'),warm=$('#warm'),calm=matchMedia('(prefers-reduced-motio
 const seen=performance.getEntriesByType('navigation')[0]?.type==='back_forward';
 const block=e=>e.preventDefault();
 function unlock(){loader.style.display='none';film.pause();film.removeAttribute('src');film.load();warm.remove();document.body.classList.remove('loading');lenis.start()}
+// Snow bar follows the film and reaches 100% exactly as the crossfade begins
+function snowBar(){
+ const box=$('.snowbar'),track=$('.branch'),owl=$('.owl'),pct=$('.pct');
+ let shown=0,printed=0,last=-1,moved=performance.now(),before=moved,done=false;
+ // local files first, hosted copies as fallback
+ const art=(prop,file,id)=>{const i=new Image();i.onload=()=>box.style.setProperty(prop,`url("${i.src}")`);i.onerror=()=>{i.onerror=null;i.src=`https://d2ol7oe51mr4n9.cloudfront.net/user_3NhToTfLSsdV0wcH5ftIoeP9eqS/${id}.png`};i.src=file};
+ art('--sprite','owl-sprite.png','da835526-c052-46e3-8d33-4616d3215fcb');
+ art('--twig','snow-twig.png','4572c5a3-30e8-48ee-bf6d-46a2ba4198c3');
+ function paint(){
+  const at=shown*100+'%',n=Math.floor(shown*100);
+  track.style.setProperty('--p',at);pct.textContent=n+'%';box.setAttribute('aria-valuenow',n);
+  if(shown-printed>.05&&!done){
+   const p=document.createElement('i');p.className='print';p.style.left=printed*100+'%';
+   p.onanimationend=()=>p.remove();track.appendChild(p);printed=shown;
+  }
+ }
+ function frame(now){
+  if(loader.style.display==='none')return;
+  requestAnimationFrame(frame);
+  // flap and hop: frames 8 to 39 of the 8 x 5 sprite sheet
+  const f=8+Math.floor(now/(done?55:100))%32;
+  owl.style.backgroundPosition=`${(f%8)/7*100}% ${Math.floor(f/8)*25}%`;
+  if(done)return;
+  const dt=Math.min(.1,(now-before)/1000);before=now;
+  if(film.currentTime!==last){last=film.currentTime;moved=now}
+  const real=film.duration?Math.min(.99,film.currentTime/(film.duration-.9)):0;
+  // stalled: keep creeping, ever slower, but never past 95%
+  const goal=now-moved>350&&shown<.95?Math.max(real,shown+(.95-shown)*dt*.6):real;
+  if(goal>shown)shown+=(goal-shown)*(1-Math.exp(-dt*9));
+  paint();
+ }
+ requestAnimationFrame(frame);
+ return function finish(){
+  if(done)return;
+  done=true;shown=1;paint();box.classList.add('done');
+  for(let i=0;i<8;i++){
+   const f=document.createElement('i'),a=i*Math.PI/4;f.className='flake';f.textContent='❄';
+   f.style.setProperty('--x',Math.cos(a)*30+'px');f.style.setProperty('--y',Math.sin(a)*30+'px');track.appendChild(f);
+  }
+ };
+}
+
 if(seen)unlock();
 else{
+ const finishBar=snowBar();
  lenis.stop();scrollTo(0,0);
  ['touchmove','wheel'].forEach(t=>loader.addEventListener(t,block,{passive:false}));
  let leaving=false,fading=false,stuck;
  function fade(){
   if(fading)return;
   fading=true;leaving=true;
+  finishBar();
   const t={duration:.9,ease:'power2.inOut'};
   if(!calm){
    gsap.fromTo(vids[0],{scale:1.04,filter:'blur(6px)'},{scale:1,filter:'blur(0px)',clearProps:'transform,filter,scale',...t});
@@ -320,6 +385,7 @@ else{
  function leave(){
   if(leaving)return;
   leaving=true;
+  finishBar();
   Promise.race([firstFrame,new Promise(r=>setTimeout(r,1500))]).then(fade);
  }
  // no playback: hold the poster or first frame briefly, then carry on
