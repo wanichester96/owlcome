@@ -47,18 +47,6 @@ em{font-style:italic;font-size:1.08em}
 .btn:hover{background:rgba(185,151,91,.35)}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 
-/* about: the letter */
-#about .glass{grid-column:2/12;position:relative;--tf:rotate(-1deg);transform-origin:top;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;text-align:left}
-#about:not(.show) .glass{transform:perspective(900px) rotateX(-70deg) rotate(-1deg)}
-#about.show .glass{filter:none}
-#about .glass::before{content:"";position:absolute;inset:-6px;z-index:-1;background:rgba(255,246,228,.6);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 0 44px rgba(143,118,80,.28);--m:radial-gradient(50% 50%,#000 97%,#0000) 0 0/12px 12px round,linear-gradient(#000 0 0) 50%/calc(100% - 12px) calc(100% - 12px) no-repeat;-webkit-mask:var(--m);mask:var(--m)}
-#about .glass::after{content:"";position:absolute;top:-16px;left:calc(50% - 11px);width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e9d3a3,var(--gold) 60%,#83683f);box-shadow:0 2px 6px var(--shade)}
-#about .glass{box-shadow:none}
-#about .eye+.eye{letter-spacing:.2em}
-.photo{width:80px;height:100px;margin:0 auto 24px;border-radius:50%;border:4px double var(--gold);overflow:hidden;display:grid;place-items:center}
-.photo img{width:100%;height:100%;object-fit:cover;grid-area:1/1;filter:sepia(.3)}
-#about .btn{width:max-content;margin:32px auto 0}
-
 /* works: inside the frame */
 #works{grid-template-rows:auto minmax(0,1fr);align-content:stretch;padding-bottom:32px}
 #works .glass{grid-column:1/-1;padding:16px;display:flex;flex-direction:column;gap:12px}
@@ -86,8 +74,6 @@ em{font-style:italic;font-size:1.08em}
 #socials .btn{margin-top:32px}
 
 /* contact: the <em>round door</em> */
-#contact .glass{grid-column:3/11;position:relative;border-radius:999px 999px 4px 4px;padding:64px 24px 32px;box-shadow:0 0 45px 12px rgba(235,194,112,.45)}
-#contact .btn{margin-top:12px;letter-spacing:.14em}
 #contact p{margin-bottom:20px}
 .spark{position:absolute;color:#f1d9a0;animation:tw 3s ease-in-out infinite;pointer-events:none}
 @keyframes tw{50%{opacity:.2}}
@@ -114,22 +100,40 @@ footer .btn{display:inline-flex;margin-top:32px}
 @media(max-width:767px){
  .stage{width:100%}
  video{object-fit:cover}
- #about .glass{padding:40px 24px}
  #socials .left,#socials .right{grid-column:3/11;--tf:rotate(0deg)}
  #socials .glass{padding:20px 16px}
  #socials .btn{margin-top:16px}
- #contact .glass{grid-column:2/12}
 }
 /* short screens */
 @container (max-height:700px){
  .sec{padding-top:60px;padding-bottom:24px}
  h1,h2{margin-top:4px;font-size:3.5rem}
  header::after{margin-top:4px}
- #about .glass{padding:20px 20px;line-height:1.5;font-size:1rem}
- .photo{width:56px;height:68px;margin-bottom:12px}
- #about .btn{margin-top:16px}
  #works .glass{padding:12px;gap:8px}
- #contact .glass{padding-top:40px;padding-bottom:20px}
+}
+/* lace */
+:root{--lace:url("lace-frame.png")}
+.sec .glass.lace{grid-column:1/-1;justify-self:center;width:min(calc(100% + 24px),calc((100cqh - 230px) * .75));aspect-ratio:3/4;position:relative;padding:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;transform-origin:50% 0;animation:sway 9s ease-in-out infinite}
+.sec.show .glass.lace{filter:none}
+@keyframes sway{0%,100%{rotate:-.7deg;translate:0 0}50%{rotate:.7deg;translate:0 -5px}}
+.lace::before,.lace::after{content:"";position:absolute;pointer-events:none}
+.lace::before{inset:12.5% 18%;background:rgba(255,248,236,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.lace::after{inset:0;background:var(--lace) center/100% 100% no-repeat;opacity:.95;filter:drop-shadow(0 2px 5px rgba(58,46,34,.45))}
+.inner{position:absolute;z-index:1;inset:15% 20.5%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;text-align:center;line-height:1.55;font-size:1rem;text-shadow:0 0 6px var(--ivory),0 0 12px var(--ivory)}
+#about .inner{text-align:left}
+.photo{flex:none;width:58px;height:72px;border-radius:50%;border:1px solid var(--gold);padding:3px;overflow:hidden;display:grid;place-items:center}
+.photo img{width:100%;height:100%;object-fit:cover;grid-area:1/1;border-radius:50%;filter:sepia(.3)}
+#contact .inner .btn{width:100%;padding-inline:4px;letter-spacing:.12em;text-shadow:none}
+/* small lace corners */
+#works .glass,#socials .glass{position:relative}
+#works .glass::before,#works .glass::after,#socials .glass::before,#socials .glass::after{content:"";position:absolute;width:38px;height:38px;background:var(--lace) 0 0/190px 253px no-repeat;pointer-events:none;opacity:.9;filter:drop-shadow(0 1px 2px rgba(58,46,34,.4))}
+#works .glass::before,#socials .glass::before{top:-6px;left:-6px}
+#works .glass::after,#socials .glass::after{bottom:-6px;right:-6px;background-position:100% 100%}
+@container (max-height:700px){
+ .sec .glass.lace{width:min(calc(100% + 24px),calc((100cqh - 190px) * .75))}
+ .inner{gap:8px;font-size:.92rem;line-height:1.4}
+ .photo{width:40px;height:48px}
+ #contact .inner .btn{min-height:34px;padding-block:4px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}#fx{display:none}}
 </style>
@@ -161,11 +165,11 @@ footer .btn{display:inline-flex;margin-top:32px}
    <!-- EDIT YOUR TEXT AND LINKS BELOW -->
    <section class="sec" id="about">
     <header><p class="eye">01 / 04</p><p class="eye">✧ Wanichester, a portfolio after dark</p><h1>About Me</h1></header>
-    <div class="glass">
+    <div class="glass lace"><div class="inner">
      <div class="photo"><span>W</span><img src="profile.jpg" alt="Portrait of Wanni" onerror="this.remove()"></div>
      <p>I'm Wanni, a <em>cognitive science</em> graduate who loves turning <em>odd ideas</em> into websites. I'm happiest making <em>little worlds</em> you can click, explore and get a bit lost in.</p>
      <button class="btn" data-i="1">See my works ↓</button>
-    </div>
+    </div></div>
    </section>
 
    <section class="sec" id="works">
@@ -193,13 +197,13 @@ footer .btn{display:inline-flex;margin-top:32px}
 
    <section class="sec" id="contact">
     <header><p class="eye">04 / 04 · Say hello</p><h2>Contact Me</h2></header>
-    <div class="glass">
+    <div class="glass lace"><div class="inner">
      <span class="spark" style="top:8%;left:-6%">✦</span><span class="spark" style="top:30%;right:-7%;animation-delay:-.8s">✦</span><span class="spark" style="bottom:12%;left:-8%;animation-delay:-1.6s">✧</span><span class="spark" style="top:-5%;right:18%;animation-delay:-1.2s">✧</span>
      <p>Knock on the round door. I'd love to hear your idea.</p>
      <a class="btn" href="https://wa.me/wanichester?s=p" target="_blank" rel="noopener">WhatsApp me</a>
      <a class="btn" href="mailto:syafawanniazmi@gmail.com">Email me</a>
      <a class="btn" href="tel:+601123112125">Call +60 11 2311 2125</a>
-    </div>
+    </div></div>
    </section>
    <footer><p>© 2026 Wanichester. All rights reserved.</p><button class="btn" id="top">Back to top ↑</button></footer>
   </div>
@@ -212,6 +216,9 @@ footer .btn{display:inline-flex;margin-top:32px}
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
 <script>
+const lace=new Image();
+lace.onerror=()=>document.documentElement.style.setProperty('--lace','url("https://d2ol7oe51mr4n9.cloudfront.net/user_3NhToTfLSsdV0wcH5ftIoeP9eqS/a0e950c1-5a9f-499b-8b8d-8d1a9fabb08d.png")');
+lace.src='lace-frame.png';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const vids=$$('video'),load=$('#load');
 // [show, hide] as a fraction of total scroll, timed to the footage
