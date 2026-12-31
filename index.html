@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Wanichester, a portfolio after dark</title>
+<title>Wanichester, a portfolio</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
 :root{--ivory:#FFF8EC;--ink:#3A2E22;--gold:#B9975B;--shade:rgba(58,46,34,.75);--serif:'Cormorant Garamond',Georgia,serif;--sans:Manrope,system-ui,sans-serif}
@@ -16,9 +16,9 @@ body::after{background:radial-gradient(ellipse,transparent 55%,rgba(58,46,34,.28
 #amb,#fx,#white{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #amb{filter:blur(60px) sepia(.4);opacity:.6;transform:scale(1.25)}
 .wash{position:absolute;inset:0;background:radial-gradient(circle,transparent 30%,rgba(255,248,236,.55))}
-.stage{position:absolute;top:0;bottom:0;left:50%;translate:-50% 0;width:min(100vw,56.25vh);width:min(100vw,56.25dvh);container-type:size}
+.stage{position:absolute;inset:0;container-type:size}
 .vids{position:absolute;inset:0;filter:sepia(.25) saturate(.9);box-shadow:0 0 80px rgba(98,84,56,.3)}
-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 0s .5s;pointer-events:none}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 0s .5s;pointer-events:none}
 video.prev{opacity:1;z-index:1}
 video.on{opacity:1;z-index:2;transition:opacity .5s}
 .ui{position:absolute;inset:0;z-index:3}
@@ -90,22 +90,17 @@ footer .btn{display:inline-flex;margin-top:32px}
 .flake{position:absolute;left:100%;top:-16px;font:normal 11px/1 serif;color:#fff;text-shadow:0 0 5px #9cc4e8;animation:burst .85s ease-out forwards}
 @keyframes burst{to{translate:var(--x) var(--y);rotate:120deg;opacity:0}}
 #warm{position:fixed;inset:0;z-index:9;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,226,178,.55),rgba(255,190,120,.2) 70%,transparent)}
-/* tall screens: videos fill the screen */
-@media not all and (min-aspect-ratio:4/5){
- .stage{width:100%}
- .stage video{object-fit:cover}
- #amb,#loadBg{display:none}
-}
-/* wide screens: whole frame, feathered into a blurred extension of itself */
-@media(min-aspect-ratio:4/5){
- .stage video{-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
- #amb{object-fit:cover;filter:blur(40px) brightness(1.05) saturate(1.1);transform:scale(1.2);opacity:.9}
- #loader{overflow:hidden}
- #loadBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9;filter:blur(40px) brightness(1.05) saturate(1.1);transform:scale(1.2);transition:none}
- #loader::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at center,transparent 35%,rgba(235,244,250,.3) 65%,rgba(240,247,252,.75))}
- #loadVid{position:absolute;z-index:2;top:0;left:50%;width:auto;max-width:100%;aspect-ratio:auto 9/16;object-fit:contain;transform:translateX(-50%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
- .snowbar{z-index:3}
-}
+/* videos always cover. The blurred extension shows only when a -wide file failed (.fb = vertical stand-in) */
+#amb,#loadBg{display:none}
+video.fb{object-fit:contain;margin-inline:auto;width:min(100%,56.25vh);width:min(100%,56.25dvh)}
+video.fb,#loader.fb #loadVid{-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+#film.blur #amb{display:block;object-fit:cover;filter:blur(40px) brightness(1.05) saturate(1.1);transform:scale(1.2);opacity:.9}
+#film.blur video.prev:not(.on){opacity:0}
+#loader.fb{overflow:hidden}
+#loader.fb #loadBg{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9;filter:blur(40px) brightness(1.05) saturate(1.1);transform:scale(1.2);transition:none}
+#loader.fb::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at center,transparent 35%,rgba(235,244,250,.3) 65%,rgba(240,247,252,.75))}
+#loader.fb #loadVid{position:absolute;z-index:2;inset:0;margin:0 auto;width:min(100%,56.25vh);width:min(100%,56.25dvh);height:100%;object-fit:contain}
+.snowbar{z-index:3}
 body nav{transition:opacity .8s,translate .8s,visibility .8s}
 body.loading nav{opacity:0;visibility:hidden;translate:-50% -18px}
 body.loading{overflow:hidden}
@@ -196,13 +191,54 @@ nav.liquid.day{color:var(--ink);text-shadow:none;background:rgba(185,151,91,.18)
 .orbs small{font:600 9px/1 var(--sans);letter-spacing:.3em;text-indent:.3em;color:#FFF6E0;text-shadow:0 0 8px rgba(255,196,86,.95),0 1px 3px rgba(0,0,0,.7)}
 .pop i{position:absolute;left:calc(50% - 6px);top:calc(var(--orb) / 2 - 8px);font-style:normal;color:#ffe3a1;text-shadow:0 0 8px #ffbe50;opacity:0;pointer-events:none}
 @media(min-width:768px){.orbs{--orb:84px}}
+/* wide screens: text in a left column (max 40vw), subject stays clear on the right */
+@media(min-aspect-ratio:4/5){
+ .sec{right:auto;margin:auto 0;width:40vw;max-width:40vw;padding-inline:3vw 0;text-align:left}
+ .sec header,.sec .glass,.magic,.knock{text-align:left}
+ header::after{margin-left:0}
+ .lace{justify-self:start}
+ .magic{align-items:flex-start}
+ .orbs{justify-content:flex-start}
+ #works{margin:0;padding:0;width:40vw}
+ #works header{left:3vw}
+ #works .glass{text-align:center}
+ footer{left:0;width:40vw;padding:0 0 0 3vw;text-align:left}
+}
+@media(min-aspect-ratio:4/5) and (max-height:500px){
+ #works .tags{grid-template-columns:repeat(3,auto);gap:4px 8px}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}#fx{display:none}}
 </style>
 </head>
 <body class="loading">
+<script>
+// Decided before any video is requested. Only changes if the phone rotates while the loader is still up.
+const wideQuery=matchMedia('(min-aspect-ratio: 4/5)');
+let wide=wideQuery.matches;
+let suffix=wide?'-wide':'';
+const clipSrc=(name,sfx=suffix)=>name+sfx+'.mp4';
+</script>
 <div id="loader">
  <video id="loadBg" muted playsinline webkit-playsinline preload="auto" aria-hidden="true"></video>
- <video id="loadVid" src="loading.mp4" autoplay muted playsinline webkit-playsinline preload="auto"></video>
+ <video id="loadVid" data-clip="loading" autoplay muted playsinline webkit-playsinline preload="auto"></video>
+ <script>
+ // runs right away, so a missing -wide loader is caught before the other scripts arrive
+ function setLoader(){
+  const v=document.getElementById('loadVid');
+  v.parentNode.classList.remove('fb');
+  v.dataset.src=clipSrc(v.dataset.clip);
+  v.src=v.dataset.src;
+ }
+ document.getElementById('loadVid').addEventListener('error',e=>{
+  const v=e.target;
+  if(!(v.getAttribute('src')||'').endsWith('-wide.mp4'))return;
+  e.stopImmediatePropagation();
+  v.parentNode.classList.add('fb');
+  v.src=clipSrc(v.dataset.clip,'');
+  v.play().catch(()=>{});
+ });
+ setLoader();
+ </script>
  <div class="snowbar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100">
   <div class="branch">
    <div class="drift"></div>
@@ -226,10 +262,10 @@ nav.liquid.day{color:var(--ink);text-shadow:none;background:rgba(185,151,91,.18)
  <div class="wash"></div>
  <div class="stage">
   <div class="vids">
-   <video data-src="clip1-owl.mp4" poster="clip1-poster.jpg" muted playsinline webkit-playsinline preload="auto"></video>
-   <video data-src="clip2-castle.mp4" muted playsinline webkit-playsinline preload="auto"></video>
-   <video data-src="clip3-book.mp4" muted playsinline webkit-playsinline preload="auto"></video>
-   <video data-src="clip4-wand.mp4" muted playsinline webkit-playsinline preload="auto"></video>
+   <video data-clip="clip1-owl" muted playsinline webkit-playsinline preload="auto"></video>
+   <video data-clip="clip2-castle" muted playsinline webkit-playsinline preload="auto"></video>
+   <video data-clip="clip3-book" muted playsinline webkit-playsinline preload="auto"></video>
+   <video data-clip="clip4-wand" muted playsinline webkit-playsinline preload="auto"></video>
   </div>
  </div>
  <div id="white"></div>
@@ -240,7 +276,7 @@ nav.liquid.day{color:var(--ink);text-shadow:none;background:rgba(185,151,91,.18)
     <div class="lace"><div class="sway">
      <canvas class="fabric" aria-hidden="true"></canvas><div class="veil" aria-hidden="true"></div>
      <div class="inner">
-     <div class="lh"><div class="eb"><p class="eye">01 / 04</p><p class="eye">✧ Wanichester, a portfolio after dark</p></div><h1>About Me</h1></div>
+     <div class="lh"><div class="eb"><p class="eye">01 / 04</p><p class="eye">✧ Wanichester, a portfolio</p></div><h1>About Me</h1></div>
      <div class="photo"><span>W</span><img src="profile.jpg" alt="Portrait of Wanni" onerror="this.remove()"></div>
      <p>I'm Wanni, a <em>cognitive science</em> graduate who loves turning <em>odd ideas</em> into websites. I'm happiest making <em>little worlds</em> you can click, explore and get a bit lost in.</p>
      <div><button class="btn" data-i="1">See my works ↓</button></div>
@@ -300,7 +336,7 @@ nav.liquid.day{color:var(--ink);text-shadow:none;background:rgba(185,151,91,.18)
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const vids=$$('video[data-src]'),loader=$('#loader');
+const vids=$$('.vids video'),loader=$('#loader');
 // [show, hide] as a fraction of total scroll, timed to the footage
 const ranges={about:[.153,.218],works:[.425,.497],socials:[.662,.745],contact:[.84,.945]};
 const stops=[.19,.46,.71,.925];
@@ -308,21 +344,37 @@ const stops=[.19,.46,.71,.925];
 const playFor=[1,.7,.8,1];
 
 // Preload. A blob copy makes seeking reliable on servers without range support.
-async function fetchClip(v){
- let src=v.dataset.src;
+// A -wide file that fails to load falls back to the vertical file (contain + blur).
+async function fetchClip(v,sfx=suffix){
+ const id=v.job=(v.job||0)+1;
+ let src=clipSrc(v.dataset.clip,sfx),blob;
+ v.dataset.src=src;
+ // the poster is a vertical image, so only use it with vertical footage
+ if(v===vids[0]){if(sfx)v.removeAttribute('poster');else v.poster='clip1-poster.jpg'}
  if(location.protocol.startsWith('http')){
-  try{const r=await fetch(src);if(r.ok)src=URL.createObjectURL(await r.blob())}catch(e){}
+  try{
+   const r=await fetch(src);
+   if(r.ok)blob=URL.createObjectURL(await r.blob());
+   else if(sfx){if(id===v.job)fetchClip(v,'');return}
+  }catch(e){}
  }
- v.src=src;v.load();
+ // a newer request (rotation) has replaced this one
+ if(id!==v.job){if(blob)URL.revokeObjectURL(blob);return}
+ if(v.blob)URL.revokeObjectURL(v.blob);
+ v.blob=blob;v.used=sfx;
+ v.classList.toggle('fb',wide&&!sfx);
+ v.src=blob||src;v.load();
 }
+vids.forEach(v=>v.addEventListener('error',()=>{if(v.used)fetchClip(v,'')}));
 vids[0].muted=true;
 // iOS may hold back frame data until playback is requested; rewind straight to frame 0
-const firstFrame=new Promise(done=>{
+const awaitFirstFrame=()=>new Promise(done=>{
  const show=()=>{vids[0].pause();vids[0].currentTime=0;done()};
  vids[0].addEventListener('loadeddata',show,{once:true});
  vids[0].addEventListener('loadedmetadata',()=>vids[0].play().then(show).catch(()=>{}),{once:true});
 });
-vids.forEach(fetchClip);
+let firstFrame=awaitFirstFrame();
+vids.forEach(v=>fetchClip(v));
 addEventListener('touchstart',()=>vids.forEach(v=>v.play().then(()=>v.pause()).catch(()=>{})),{once:true,passive:true});
 
 gsap.registerPlugin(ScrollTrigger);
@@ -379,27 +431,42 @@ function snowBar(){
  };
 }
 
-// wide screens only: a second, blurred copy of the film fills the sides and follows the main one
-const bg=$('#loadBg'),wide=matchMedia('(min-aspect-ratio:4/5)');
+// fallback only: a blurred copy of the loader film fills the sides
+const bg=$('#loadBg');
 function syncBg(){
- if(!wide.matches||calm||loader.style.display==='none')return;
+ if(!loader.classList.contains('fb')||calm||loader.style.display==='none')return;
  bg.muted=true;
- if(!bg.getAttribute('src'))bg.src=film.getAttribute('src');
+ if(bg.getAttribute('src')!==film.getAttribute('src'))bg.src=film.getAttribute('src');
  if(Math.abs(bg.currentTime-film.currentTime)>.25)bg.currentTime=film.currentTime;
  if(film.paused)bg.pause();else if(bg.paused)bg.play().catch(()=>{});
 }
 ['playing','pause','timeupdate'].forEach(t=>film.addEventListener(t,syncBg));
-wide.addEventListener('change',syncBg);
 
 if(seen)unlock();
 else{
- syncBg();
  const finishBar=snowBar();
  lenis.stop();scrollTo(0,0);
  ['touchmove','wheel'].forEach(t=>loader.addEventListener(t,block,{passive:false}));
  let leaving=false,fading=false,stuck;
+ // phone rotated while loading: swap every file once, keeping the loader's place
+ function redecide(){
+  if(wideQuery.matches===wide)return;
+  wide=wideQuery.matches;suffix=wide?'-wide':'';
+  const at=film.currentTime;
+  bg.pause();
+  setLoader();
+  film.addEventListener('loadedmetadata',()=>{
+   film.currentTime=Math.min(at,Math.max(0,film.duration-1));
+   if(calm)film.pause();else film.play().catch(hold);
+  },{once:true});
+  firstFrame=awaitFirstFrame();
+  vids.forEach(v=>fetchClip(v));
+ }
+ wideQuery.addEventListener('change',redecide);
+ const lock=()=>wideQuery.removeEventListener('change',redecide);
  function fade(){
   if(fading)return;
+  lock();
   fading=true;leaving=true;
   finishBar();
   const t={duration:.9,ease:'power2.inOut'};
@@ -413,6 +480,7 @@ else{
  function leave(){
   if(leaving)return;
   leaving=true;
+  lock();
   finishBar();
   Promise.race([firstFrame,new Promise(r=>setTimeout(r,1500))]).then(fade);
  }
@@ -516,10 +584,18 @@ $('#top').onclick=()=>lenis.scrollTo(0,{duration:2});
 
 // Keep the canvas inside the gold frame's opening, zooming clip2 slightly for room
 function fit(){
- const s=$('.stage'),W=s.clientWidth,H=s.clientHeight,k=Math.max(W/720,H/1280),vw=720*k,vh=1280*k;
- const z=Math.max(1,Math.min(innerWidth<768?1.12:1.2,W/(.83*vw)));
- const w=.59*vw*z,mid=H/2-.01*vh,top=Math.max(125,mid-.27*vh*z),bottom=Math.min(H-24,mid+.27*vh*z),el=$('#works');
- for(const [n,v] of [['left',(W-w)/2],['top',top],['w',w],['h',bottom-top]])el.style.setProperty('--'+n,v+'px');
+ const s=$('.stage'),W=s.clientWidth,H=s.clientHeight,el=$('#works');
+ let left,top,w,h,z=1;
+ if(wideQuery.matches){
+  // wide: the panel joins the left text column, no zoom on clip2
+  left=W*.03;w=W*.37;top=H<=500?104:Math.max(125,H*.2);h=H-top-(H<=500?10:24);
+ }else{
+  const k=Math.max(W/720,H/1280),vw=720*k,vh=1280*k;
+  z=Math.max(1,Math.min(innerWidth<768?1.12:1.2,W/(.83*vw)));
+  const mid=H/2-.01*vh;
+  w=.59*vw*z;left=(W-w)/2;top=Math.max(125,mid-.27*vh*z);h=Math.min(H-24,mid+.27*vh*z)-top;
+ }
+ for(const [n,v] of [['left',left],['top',top],['w',w],['h',h]])el.style.setProperty('--'+n,v+'px');
  el.dataset.z=z;
 }
 addEventListener('resize',fit);fit();
@@ -562,6 +638,7 @@ gsap.ticker.add(time=>{
   $$('[data-i]').forEach(b=>b.classList.toggle('act',+b.dataset.i===i&&!b.classList.contains('btn')));
   slide();
  }
+ $('#film').classList.toggle('blur',v.classList.contains('fb'));
  if($('.lace').style.visibility!=='hidden')drape(time);
  if(v.duration&&!v.seeking){
   const target=Math.min(t/playFor[i],1)*(v.duration-.05);
