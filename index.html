@@ -90,6 +90,22 @@ footer .btn{display:inline-flex;margin-top:32px}
 .flake{position:absolute;left:100%;top:-16px;font:normal 11px/1 serif;color:#fff;text-shadow:0 0 5px #9cc4e8;animation:burst .85s ease-out forwards}
 @keyframes burst{to{translate:var(--x) var(--y);rotate:120deg;opacity:0}}
 #warm{position:fixed;inset:0;z-index:9;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,226,178,.55),rgba(255,190,120,.2) 70%,transparent)}
+/* tall screens: videos fill the screen */
+@media not all and (min-aspect-ratio:4/5){
+ .stage{width:100%}
+ .stage video{object-fit:cover}
+ #amb,#loadBg{display:none}
+}
+/* wide screens: whole frame, feathered into a blurred extension of itself */
+@media(min-aspect-ratio:4/5){
+ .stage video{-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+ #amb{object-fit:cover;filter:blur(40px) brightness(1.05) saturate(1.1);transform:scale(1.2);opacity:.9}
+ #loader{overflow:hidden}
+ #loadBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9;filter:blur(40px) brightness(1.05) saturate(1.1);transform:scale(1.2);transition:none}
+ #loader::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at center,transparent 35%,rgba(235,244,250,.3) 65%,rgba(240,247,252,.75))}
+ #loadVid{position:absolute;z-index:2;top:0;left:50%;width:auto;max-width:100%;aspect-ratio:auto 9/16;object-fit:contain;transform:translateX(-50%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+ .snowbar{z-index:3}
+}
 body nav{transition:opacity .8s,translate .8s,visibility .8s}
 body.loading nav{opacity:0;visibility:hidden;translate:-50% -18px}
 body.loading{overflow:hidden}
@@ -97,8 +113,6 @@ body.loading .dots,body.loading #hint{visibility:hidden}
 html:has(body.loading){overflow:hidden}
 
 @media(max-width:767px){
- .stage{width:100%}
- video{object-fit:cover}
  #socials .left,#socials .right{grid-column:3/11;--tf:rotate(0deg)}
  #socials .glass{padding:20px 16px}
  #socials .btn{margin-top:16px}
@@ -187,6 +201,7 @@ nav.liquid.day{color:var(--ink);text-shadow:none;background:rgba(185,151,91,.18)
 </head>
 <body class="loading">
 <div id="loader">
+ <video id="loadBg" muted playsinline webkit-playsinline preload="auto" aria-hidden="true"></video>
  <video id="loadVid" src="loading.mp4" autoplay muted playsinline webkit-playsinline preload="auto"></video>
  <div class="snowbar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100">
   <div class="branch">
@@ -321,7 +336,7 @@ gsap.ticker.lagSmoothing(0);
 const film=$('#loadVid'),warm=$('#warm'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const seen=performance.getEntriesByType('navigation')[0]?.type==='back_forward';
 const block=e=>e.preventDefault();
-function unlock(){loader.style.display='none';film.pause();film.removeAttribute('src');film.load();warm.remove();document.body.classList.remove('loading');lenis.start()}
+function unlock(){loader.style.display='none';film.pause();film.removeAttribute('src');film.load();bg.pause();bg.removeAttribute('src');bg.load();warm.remove();document.body.classList.remove('loading');lenis.start()}
 // Snow bar follows the film and reaches 100% exactly as the crossfade begins
 function snowBar(){
  const box=$('.snowbar'),track=$('.branch'),owl=$('.owl'),pct=$('.pct');
@@ -364,8 +379,21 @@ function snowBar(){
  };
 }
 
+// wide screens only: a second, blurred copy of the film fills the sides and follows the main one
+const bg=$('#loadBg'),wide=matchMedia('(min-aspect-ratio:4/5)');
+function syncBg(){
+ if(!wide.matches||calm||loader.style.display==='none')return;
+ bg.muted=true;
+ if(!bg.getAttribute('src'))bg.src=film.getAttribute('src');
+ if(Math.abs(bg.currentTime-film.currentTime)>.25)bg.currentTime=film.currentTime;
+ if(film.paused)bg.pause();else if(bg.paused)bg.play().catch(()=>{});
+}
+['playing','pause','timeupdate'].forEach(t=>film.addEventListener(t,syncBg));
+wide.addEventListener('change',syncBg);
+
 if(seen)unlock();
 else{
+ syncBg();
  const finishBar=snowBar();
  lenis.stop();scrollTo(0,0);
  ['touchmove','wheel'].forEach(t=>loader.addEventListener(t,block,{passive:false}));
