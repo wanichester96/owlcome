@@ -191,8 +191,8 @@ nav.liquid.day{color:var(--ink);text-shadow:none;background:rgba(185,151,91,.18)
 .orbs small{font:600 9px/1 var(--sans);letter-spacing:.3em;text-indent:.3em;color:#FFF6E0;text-shadow:0 0 8px rgba(255,196,86,.95),0 1px 3px rgba(0,0,0,.7)}
 .pop i{position:absolute;left:calc(50% - 6px);top:calc(var(--orb) / 2 - 8px);font-style:normal;color:#ffe3a1;text-shadow:0 0 8px #ffbe50;opacity:0;pointer-events:none}
 @media(min-width:768px){.orbs{--orb:84px}}
-/* wide screens: text in a left column (max 40vw), subject stays clear on the right */
-@media(min-aspect-ratio:4/5){
+/* small landscape screens (under 768px): left column */
+@media(min-aspect-ratio:4/5) and (max-width:767.98px){
  .sec{right:auto;margin:auto 0;width:40vw;max-width:40vw;padding-inline:3vw 0;text-align:left}
  .sec header,.sec .glass,.magic,.knock{text-align:left}
  header::after{margin-left:0}
@@ -204,8 +204,24 @@ nav.liquid.day{color:var(--ink);text-shadow:none;background:rgba(185,151,91,.18)
  #works .glass{text-align:center}
  footer{left:0;width:40vw;padding:0 0 0 3vw;text-align:left}
 }
-@media(min-aspect-ratio:4/5) and (max-height:500px){
+@media(min-aspect-ratio:4/5) and (max-height:500px) and (max-width:767.98px){
  #works .tags{grid-template-columns:repeat(3,auto);gap:4px 8px}
+}
+/* desktop: video and overlays share one locked 16:9 stage */
+@media(min-width:768px) and (min-aspect-ratio:4/5){
+ body,#film{background-color:var(--frame,var(--ivory))}
+ .stage{position:fixed;inset:auto;left:50%;top:50%;translate:-50% -50%;width:min(100vw,calc(100vh * 16 / 9));height:min(100vh,calc(100vw * 9 / 16));width:min(100vw,calc(100dvh * 16 / 9));height:min(100dvh,calc(100vw * 9 / 16))}
+ .vids{box-shadow:none}
+ .wash{display:none}
+ video.fb{width:min(100%,56.25cqh)}
+ .sec{left:50%;top:50%;right:auto;bottom:auto;margin:0;padding:0;max-width:none;transform:translate(-50%,-50%)}
+ #about{width:34%;padding:0}
+ #works{width:30%;height:76%;padding:0}
+ #socials{width:46%}
+ #contact{width:40%}
+ h2{font-size:clamp(2.5rem,min(7cqw,12cqh),6.5rem)}
+ #works h2{font-size:2.75rem}
+ .link{white-space:normal}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}#fx{display:none}}
 </style>
@@ -276,7 +292,7 @@ const clipSrc=(name,sfx=suffix)=>name+sfx+'.mp4';
     <div class="lace"><div class="sway">
      <canvas class="fabric" aria-hidden="true"></canvas><div class="veil" aria-hidden="true"></div>
      <div class="inner">
-     <div class="lh"><div class="eb"><p class="eye">01 / 04</p><p class="eye">✧ Wanichester, a portfolio</p></div><h1>About Me</h1></div>
+     <div class="lh"><div class="eb"><p class="eye">01 / 04</p><p class="eye">✧ Wanichester, a portfolio </p></div><h1>About Me</h1></div>
      <div class="photo"><span>W</span><img src="profile.jpg" alt="Portrait of Wanni" onerror="this.remove()"></div>
      <p>I'm Wanni, a <em>cognitive science</em> graduate who loves turning <em>odd ideas</em> into websites. I'm happiest making <em>little worlds</em> you can click, explore and get a bit lost in.</p>
      <div><button class="btn" data-i="1">See my works ↓</button></div>
@@ -583,10 +599,29 @@ addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement===preview)
 $('#top').onclick=()=>lenis.scrollTo(0,{duration:2});
 
 // Keep the canvas inside the gold frame's opening, zooming clip2 slightly for room
+const deskQuery=matchMedia('(min-width:768px) and (min-aspect-ratio:4/5)');
+// Letterbox colour: average of the current video's edge pixels, with the same sepia/saturate as .vids
+function frameColour(){
+ let d;try{d=amb.getImageData(0,0,36,64).data}catch(e){return}
+ let r=0,g=0,b=0,n=0;
+ for(let y=0;y<64;y++)for(let x=0;x<36;x++){
+  if(x>0&&x<35&&y>0&&y<63)continue;
+  const i=(y*36+x)*4;if(!d[i+3])continue;
+  r+=d[i];g+=d[i+1];b+=d[i+2];n++;
+ }
+ if(!n)return;
+ r/=n;g/=n;b/=n;
+ const sr=.848*r+.192*g+.047*b,sg=.087*r+.922*g+.042*b,sb=.068*r+.134*g+.783*b,l=.213*sr+.715*sg+.072*sb;
+ const c=[sr,sg,sb].map(v=>Math.round(Math.max(0,Math.min(255,l+.9*(v-l)))));
+ document.documentElement.style.setProperty('--frame',`rgb(${c})`);
+}
 function fit(){
  const s=$('.stage'),W=s.clientWidth,H=s.clientHeight,el=$('#works');
  let left,top,w,h,z=1;
- if(wideQuery.matches){
+ if(deskQuery.matches){
+  // desktop: the panel fills the centred 30% section, under its title
+  left=0;w=el.clientWidth;top=54;h=el.clientHeight-top;
+ }else if(wideQuery.matches){
   // wide: the panel joins the left text column, no zoom on clip2
   left=W*.03;w=W*.37;top=H<=500?104:Math.max(125,H*.2);h=H-top-(H<=500?10:24);
  }else{
@@ -645,7 +680,7 @@ gsap.ticker.add(time=>{
   if(Math.abs(v.currentTime-target)>.02)v.currentTime=target;
  }
  vids[1].style.transform=$('#works').classList.contains('show')?`scale(${$('#works').dataset.z})`:'';
- if(v.readyState>1){amb.globalAlpha=.1;amb.drawImage(v,0,0,36,64)}
+ if(v.readyState>1){amb.globalAlpha=.1;amb.drawImage(v,0,0,36,64);if(deskQuery.matches)frameColour()}
  for(const id in ranges){
   const el=document.getElementById(id);let on=p>=ranges[id][0]&&p<ranges[id][1];
   if(id==='works'){
