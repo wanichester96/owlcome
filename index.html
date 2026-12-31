@@ -73,10 +73,9 @@ footer .btn{display:inline-flex;margin-top:32px}
 #fx{z-index:4;opacity:.7}
 
 /* entrance: frost-writing film, crossfading into chapter 1 */
-#load,#warm{position:fixed;top:0;left:0;width:100%;height:100vh;height:100dvh}
-#load{z-index:2147483647;background:#d9c7ad;touch-action:none;cursor:pointer}
-#load video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:1;transform:none;transition:none}
-#warm{z-index:9;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,226,178,.55),rgba(255,190,120,.2) 70%,transparent)}
+#loader{position:fixed;inset:0;z-index:9999;background:#eef3f5;touch-action:none;cursor:pointer}
+#loadVid{position:static;display:block;width:100%;height:100vh;height:100dvh;object-fit:cover;object-position:center;opacity:1;transform:none;transition:none}
+#warm{position:fixed;inset:0;z-index:9;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,226,178,.55),rgba(255,190,120,.2) 70%,transparent)}
 body nav{transition:opacity .8s,translate .8s,visibility .8s}
 body.loading nav{opacity:0;visibility:hidden;translate:-50% -18px}
 body.loading{overflow:hidden}
@@ -173,8 +172,8 @@ nav.liquid.day{color:var(--ink);text-shadow:none;background:rgba(185,151,91,.18)
 </style>
 </head>
 <body class="loading">
-<div id="load" aria-label="Welcome. Tap to skip">
- <video src="loading.mp4" poster="loading-poster.jpg" autoplay muted playsinline webkit-playsinline preload="auto"></video>
+<div id="loader">
+ <video id="loadVid" src="loading.mp4" autoplay muted playsinline webkit-playsinline preload="auto"></video>
 </div>
 <div id="warm" aria-hidden="true"></div>
 
@@ -265,7 +264,7 @@ nav.liquid.day{color:var(--ink);text-shadow:none;background:rgba(185,151,91,.18)
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const vids=$$('video[data-src]'),load=$('#load');
+const vids=$$('video[data-src]'),loader=$('#loader');
 // [show, hide] as a fraction of total scroll, timed to the footage
 const ranges={about:[.153,.218],works:[.425,.497],socials:[.662,.745],contact:[.84,.945]};
 const stops=[.19,.46,.71,.925];
@@ -298,27 +297,24 @@ lenis.on('scroll',ScrollTrigger.update);
 gsap.ticker.add(t=>lenis.raf(t*1000));
 gsap.ticker.lagSmoothing(0);
 // Entrance: play loading.mp4, then dissolve its empty frost frame into the owl
-const film=load.querySelector('video'),warm=$('#warm'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let seen=performance.getEntriesByType('navigation')[0]?.type==='back_forward';
-try{seen=seen||sessionStorage.getItem('entered-film')}catch(e){}
+const film=$('#loadVid'),warm=$('#warm'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const seen=performance.getEntriesByType('navigation')[0]?.type==='back_forward';
 const block=e=>e.preventDefault();
-function unlock(){load.remove();warm.remove();document.body.classList.remove('loading');lenis.start()}
+function unlock(){loader.style.display='none';film.pause();film.removeAttribute('src');film.load();warm.remove();document.body.classList.remove('loading');lenis.start()}
 if(seen)unlock();
 else{
  lenis.stop();scrollTo(0,0);
- ['touchmove','wheel'].forEach(t=>load.addEventListener(t,block,{passive:false}));
+ ['touchmove','wheel'].forEach(t=>loader.addEventListener(t,block,{passive:false}));
  let leaving=false,fading=false,stuck;
  function fade(){
   if(fading)return;
   fading=true;leaving=true;
-  try{sessionStorage.setItem('entered-film','1')}catch(e){}
-  const done=()=>{film.pause();film.removeAttribute('src');film.load();unlock()};
   const t={duration:.9,ease:'power2.inOut'};
   if(!calm){
    gsap.fromTo(vids[0],{scale:1.04,filter:'blur(6px)'},{scale:1,filter:'blur(0px)',clearProps:'transform,filter,scale',...t});
    gsap.to(warm,{opacity:0,...t});
   }else warm.style.display='none';
-  gsap.to(load,{opacity:0,...t,onComplete:done});
+  gsap.to(loader,{opacity:0,...t,onComplete:unlock});
  }
  // give the owl frame a moment to be ready, so there is never a blank flash
  function leave(){
@@ -337,7 +333,7 @@ else{
   film.addEventListener('playing',()=>{clearTimeout(stuck);stuck=null});
   if(film.error||film.networkState===3)hold();
   else film.play().catch(hold);
-  load.addEventListener('click',leave);
+  loader.addEventListener('click',leave);
   setTimeout(fade,10000);
  }
 }
