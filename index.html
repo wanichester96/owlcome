@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Wanichester, a portfolio after dark</title>
+<title>Wanichester, a portfolio</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
 :root{--ivory:#FFF8EC;--ink:#3A2E22;--gold:#B9975B;--shade:rgba(58,46,34,.75);--serif:'Cormorant Garamond',Georgia,serif;--sans:Manrope,system-ui,sans-serif}
@@ -72,17 +72,14 @@ footer.show{opacity:1;visibility:visible;pointer-events:auto}
 footer .btn{display:inline-flex;margin-top:32px}
 #fx{z-index:4;opacity:.7}
 
-/* entrance: fogged window with finger-traced greeting */
-#load{position:fixed;inset:0;z-index:30;touch-action:none}
-#load canvas{position:absolute;inset:0;width:100%;height:100%}
-.status{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom,0px));text-align:center;padding:0 16px;font:600 .6rem/1.6 var(--sans);letter-spacing:.35em;text-transform:uppercase;color:#2f4450;transition:opacity .4s}
-.bar{display:block;width:160px;height:1px;margin:12px auto 0;background:rgba(185,151,91,.3)}
-.bar b{display:block;height:100%;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .3s}
-#load.leaving .status{opacity:0}
-.status small{display:block;margin-top:10px;font-size:.55rem;letter-spacing:.2em;animation:hint 1s 2s both}
-@keyframes hint{from{opacity:0;translate:0 6px}}
+/* entrance: frost-writing film, crossfading into chapter 1 */
+#load,#warm{position:fixed;top:0;left:0;width:100%;height:100vh;height:100dvh}
+#load{z-index:2147483647;background:#d9c7ad;touch-action:none;cursor:pointer}
+#load video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:1;transform:none;transition:none}
+#warm{z-index:9;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,226,178,.55),rgba(255,190,120,.2) 70%,transparent)}
 body nav{transition:opacity .8s,translate .8s,visibility .8s}
 body.loading nav{opacity:0;visibility:hidden;translate:-50% -18px}
+body.loading{overflow:hidden}
 body.loading .dots,body.loading #hint{visibility:hidden}
 html:has(body.loading){overflow:hidden}
 
@@ -176,10 +173,10 @@ nav.liquid.day{color:var(--ink);text-shadow:none;background:rgba(185,151,91,.18)
 </style>
 </head>
 <body class="loading">
-<div id="load">
- <canvas role="img" aria-label="Hello, welcome to the magical world of Wanni's Portfolio!"></canvas>
- <div class="status" role="status"><span id="status">Opening the letter...</span><small>Wipe the glass, or tap to enter</small><i class="bar" aria-hidden="true"><b></b></i></div>
+<div id="load" aria-label="Welcome. Tap to skip">
+ <video src="loading.mp4" poster="loading-poster.jpg" autoplay muted playsinline webkit-playsinline preload="auto"></video>
 </div>
+<div id="warm" aria-hidden="true"></div>
 
 <nav class="liquid" aria-label="Sections">
  <span class="pill" aria-hidden="true"></span>
@@ -268,7 +265,7 @@ nav.liquid.day{color:var(--ink);text-shadow:none;background:rgba(185,151,91,.18)
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const vids=$$('video'),load=$('#load');
+const vids=$$('video[data-src]'),load=$('#load');
 // [show, hide] as a fraction of total scroll, timed to the footage
 const ranges={about:[.153,.218],works:[.425,.497],socials:[.662,.745],contact:[.84,.945]};
 const stops=[.19,.46,.71,.925];
@@ -276,33 +273,21 @@ const stops=[.19,.46,.71,.925];
 const playFor=[1,.7,.8,1];
 
 // Preload. A blob copy makes seeking reliable on servers without range support.
-const bar=$('.bar b'),progress=n=>bar.style.transform=`scaleX(${n})`;
-async function fetchClip(v,n){
+async function fetchClip(v){
  let src=v.dataset.src;
  if(location.protocol.startsWith('http')){
-  try{
-   const r=await fetch(src);
-   if(r.ok){
-    const total=+r.headers.get('content-length'),parts=[];let got=0;
-    if(n===0&&r.body){
-     const reader=r.body.getReader();
-     for(;;){const {done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;progress(total?Math.min(got/total,1):1-Math.exp(-got/2e6))}
-     src=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));
-    }else src=URL.createObjectURL(await r.blob());
-   }
-  }catch(e){}
+  try{const r=await fetch(src);if(r.ok)src=URL.createObjectURL(await r.blob())}catch(e){}
  }
  v.src=src;v.load();
 }
 vids[0].muted=true;
 // iOS may hold back frame data until playback is requested; rewind straight to frame 0
 const firstFrame=new Promise(done=>{
- const show=()=>{vids[0].pause();vids[0].currentTime=0;progress(1);done()};
+ const show=()=>{vids[0].pause();vids[0].currentTime=0;done()};
  vids[0].addEventListener('loadeddata',show,{once:true});
  vids[0].addEventListener('loadedmetadata',()=>vids[0].play().then(show).catch(()=>{}),{once:true});
 });
 vids.forEach(fetchClip);
-vids[0].addEventListener('error',()=>$('#status').textContent="Couldn't open clip1-owl.mp4. Keep the videos beside this page.");
 addEventListener('touchstart',()=>vids.forEach(v=>v.play().then(()=>v.pause()).catch(()=>{})),{once:true,passive:true});
 
 gsap.registerPlugin(ScrollTrigger);
@@ -312,195 +297,49 @@ const lenis=new Lenis({lerp:.09});
 lenis.on('scroll',ScrollTrigger.update);
 gsap.ticker.add(t=>lenis.raf(t*1000));
 gsap.ticker.lagSmoothing(0);
-// Fogged window: letters are wiped out of the frost canvas, so the real video shows through them
-function frostWindow(cv,video){
- // single-stroke handwriting: letter: [width, stroke|stroke]; x-height runs from y=0 to y=10
- const G={H:[9,'1,-7 1,10|8,-7 8,10|1,2 8,1'],e:[7,'1,5 6,4 5.5,1 3.5,0 1.5,2 1,6 2.5,9.5 4.5,10 6.5,8.5'],l:[4,'1.5,-7 1,3 1,8 2,10 3.5,9'],
- o:[7,'4,0 1.8,1.5 1,5 2,9 3.8,10 5.8,8 6.2,4 4.8,.8 3,.6'],',':[3,'2,9 1.8,11 .8,13'],w:[10,'1,0 1.6,7 3,10 4.5,7 5,3 5.6,7 7,10 8.4,7 9,0'],
- c:[6,'5.5,1.5 4,0 2,1 1,5 2,9 4,10 6,8.5'],m:[11,'1,0 1,10|1,3.5 3,.3 5,1 5.5,5 5.5,10|5.5,3.5 7.5,.3 9.5,1 10,5 10,10'],t:[6,'3,-5 2.6,3 2.6,8 3.6,10 5,9|.5,0 5.5,-.5'],
- h:[7,'1,-7 1,10|1,4 3,.5 5,.5 6,3 6,10'],a:[7,'5.5,2 4,0 2,1 1,5 1.8,9 3.5,9.6 5,7.5 5.6,4|5.8,0 5.5,7 6,9.8 7,9'],
- g:[7,'5.5,2 4,0 2,1 1,5 1.8,8 3.5,8.8 5,7 5.6,3|5.9,0 5.8,8 5.3,14 3.5,17 1.5,15.5'],i:[3,'1.4,0 1.4,8 2.5,10|1.6,-4'],r:[6,'1,0 1,10|1,4 3,.8 5.5,1'],
- d:[7,'5.5,2 4,0 2,1 1,5 1.8,9 3.5,9.6 5,7.5 5.6,4|6,-7 5.7,3 5.7,8 6.4,10 7.4,9'],f:[6,'5.5,-6 4,-7 2.7,-5 2.5,2 2.5,10|.5,0 5,-.5'],
- W:[13,'1,-7 2.6,3 3.6,10 5,4 6.5,-2 8,4 9.4,10 10.6,3 12,-7'],n:[7,'1,0 1,10|1,4 3,.5 5,.5 6,3 6,10'],"'":[2,'1.5,-7 1,-3'],
- s:[6,'5,1 3,0 1.5,1.5 2.5,4 4.5,5.8 5,8.5 3,10 1,9'],P:[7,'1,-7 1,10|1,-6.3 4,-7 6.5,-4.8 5.8,-1.5 3.5,.3 1,1'],'!':[3,'2,-7 1.6,5|1.5,9.5'],
- '☺':[11,'3,-3|7.5,-3.8|.5,1 2,5 4.5,7 7,7.3 10,6.5'],' ':[5,'']};
- const ROWS=[['Hello, ☺',1.7],['welcome to the',1],['magical world of',1],["Wanni's",1.6],['Portfolio!',1.6]];
- const c=cv.getContext('2d'),base=document.createElement('canvas');
- let W,H,u,ink=[],drips=[],total=0,hasFrame=false;
- const rnd=n=>{const x=Math.sin(n*91.7)*43758.5;return x-Math.floor(x)};
- // Catmull-Rom through the control points gives a fluid finger path
- function smooth(p){
-  if(p.length===1)return[p[0],[p[0][0]+.1,p[0][1]]];
-  const out=[p[0]];
-  for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],d=p[i+1],e=p[i+2]||d;
-   for(let k=1;k<=6;k++){const t=k/6;out.push([0,1].map(j=>.5*(2*b[j]+(d[j]-a[j])*t+(2*a[j]-5*b[j]+4*d[j]-e[j])*t*t+(3*b[j]-a[j]-3*d[j]+e[j])*t*t*t)))}}
-  return out;
- }
- const ice=new Image(),wipes=[],flakes=[];
- function layout(){
-  const rows=ROWS.map(([text,k])=>({text,k,w:[...text].reduce((n,ch)=>n+G[ch][0]+1.4,0)}));
-  u=Math.min(5,W*.8/Math.max(...rows.map(r=>r.w*r.k)),H*.66/rows.reduce((n,r)=>n+25*r.k,0));
-  let y=(H-rows.reduce((n,r)=>n+25*r.k*u,0))/2,seed=1;ink=[];total=0;
-  for(const r of rows){
-   const s=u*r.k;let x=(W-r.w*s)/2;y+=8*s;
-   for(const ch of r.text){
-    const jig=(rnd(seed++)-.5)*1.6,face=ch==='☺';
-    for(const str of G[ch][1].split('|').filter(Boolean)){
-     const pts=smooth(str.split(' ').map(q=>q.split(',').map(Number))).map(([px,py])=>{
-      if(face){px=px*.85+py*.12;py=py*.85-px*.12+2} // the smiley is smaller and tilted
-      const X=x+px*s,Y=y+(py+jig)*s,a=-.035;
-      return[W/2+(X-W/2)*Math.cos(a)-(Y-H/2)*Math.sin(a),H/2+(X-W/2)*Math.sin(a)+(Y-H/2)*Math.cos(a)];
-     });
-     let len=0;const at=pts.map((p,i)=>len+=i?Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1])/Math.sqrt(s):0);
-     const w=2.3*u*Math.sqrt(r.k),crust=[];
-     pts.forEach((p,i)=>{if(i%3===0){const n=seed*31+i*7,q=rnd(n)*6.283,d=w/2+1.5+rnd(n+1)*2.5;crust.push({x:p[0]+Math.cos(q)*d,y:p[1]+Math.sin(q)*d,r:.3+rnd(n+2)**3*1.4,at:at[i]})}});
-     ink.push({pts,at,from:total,len,w,crust});total+=len+1.5;
-    }
-    x+=(G[ch][0]+1.4)*s;
-   }
-   y+=17*r.k*u;
-  }
-  // drips start at the lowest point of a few letters
-  drips=[2,Math.floor(ink.length*.55),ink.length-6].map((n,i)=>{const s=ink[n],p=s.pts.reduce((a,b)=>b[1]>a[1]?b:a);return{x:p[0],y:p[1],after:s.from+s.len,max:H*(.07+.04*i),w:u*1.1}});
- }
- function drop(g,x,y,r){
-  g.fillStyle='rgba(90,115,130,.28)';g.beginPath();g.arc(x,y,r,0,7);g.fill();
-  g.fillStyle='rgba(255,255,255,.95)';g.beginPath();g.arc(x-r*.3,y-r*.35,r*.35,0,7);g.fill();
- }
- function paintBase(){
-  base.width=W;base.height=H;const g=base.getContext('2d');
-  g.fillStyle='#dbe6ea';g.fillRect(0,0,W,H);
-  hasFrame=video.readyState>1;
-  if(hasFrame){ // cheap blur that works on iOS: shrink, then stretch
-   const small=document.createElement('canvas'),mid=document.createElement('canvas');
-   small.width=Math.ceil(W/22);small.height=Math.ceil(H/22);mid.width=small.width*4;mid.height=small.height*4;
-   const s=small.getContext('2d'),box=video.getBoundingClientRect(),k=Math.max(box.width/video.videoWidth,box.height/video.videoHeight);
-   const vw=video.videoWidth*k/22,vh=video.videoHeight*k/22;
-   s.drawImage(video,0,0,small.width,small.height);s.drawImage(video,(box.left+box.width/2)/22-vw/2,(box.top+box.height/2)/22-vh/2,vw,vh);
-   const half=document.createElement('canvas');half.width=small.width*2;half.height=small.height*2;
-   half.getContext('2d').drawImage(small,0,0,half.width,half.height);mid.getContext('2d').drawImage(half,0,0,mid.width,mid.height);g.drawImage(mid,0,0,W,H);
-  }
-  g.fillStyle='rgba(184,206,224,.68)';g.fillRect(0,0,W,H);
-  const edge=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.hypot(W,H)/2);
-  edge.addColorStop(0,'rgba(255,255,255,0)');edge.addColorStop(1,'rgba(255,255,255,.7)');g.fillStyle=edge;g.fillRect(0,0,W,H);
-  if(ice.naturalWidth){ // white ice on black: screen blending drops the black
-   g.save();g.globalCompositeOperation='screen';
-   if(W>H){g.translate(W/2,H/2);g.rotate(Math.PI/2);g.drawImage(ice,-H/2,-W/2,H,W)}else g.drawImage(ice,0,0,W,H);
-   g.restore();
-  }
-  for(let i=0;i<W*H/900;i++)drop(g,rnd(i)*W,rnd(i+.5)*H,rnd(i+.25)**5*3.5+.5);
- }
- function resize(){
-  W=cv.width=Math.round(cv.clientWidth);H=cv.height=Math.round(cv.clientHeight);
-  layout();paintBase();
- }
- function path(s,head,dy=0){
-  c.beginPath();c.moveTo(s.pts[0][0],s.pts[0][1]+dy);
-  for(let i=1;i<s.pts.length&&s.at[i-1]<head;i++){
-   const t=Math.min(1,(head-s.at[i-1])/(s.at[i]-s.at[i-1]||1)),a=s.pts[i-1],b=s.pts[i];
-   c.lineTo(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t+dy);
-  }
- }
- // written: 0 to 1; melt: 0 to 1; time: seconds
- function draw(written,melt,time){
-  if(!hasFrame&&video.readyState>1)paintBase();
-  const L=written*total,live=ink.filter(s=>L>s.from),wet=drips.filter(d=>L>d.after).map(d=>({...d,n:Math.min(d.max,(L-d.after)*.25+time*4)*(1+melt*3)}));
-  const dripLine=d=>{c.beginPath();c.moveTo(d.x,d.y);for(let k=1;k<=8;k++)c.lineTo(d.x+Math.sin(k*1.7+d.x)*1.5,d.y+d.n*k/8)};
-  const each=fn=>{live.forEach(s=>{path(s,L-s.from);fn(s.w,s)});wet.forEach(d=>{dripLine(d);fn(d.w,d)})};
-  c.globalCompositeOperation='source-over';c.clearRect(0,0,W,H);c.drawImage(base,0,0);c.lineCap=c.lineJoin='round';
-  const stroke=(w,color)=>{c.lineWidth=w;c.strokeStyle=color;c.stroke()};
-  each(w=>stroke(w+5,`rgba(255,255,255,${.75*(1-melt)})`)); // frost pushed up beside the finger
-  each(w=>stroke(w+2,`rgba(75,105,125,${.45*(1-melt)})`)); // watery rim
-  c.globalCompositeOperation='destination-out';
-  each(w=>stroke(w*(1+melt*9),'#000'));
-  wet.forEach(d=>{c.fillStyle='#000';c.beginPath();c.arc(d.x+Math.sin(8*1.7+d.x)*1.5,d.y+d.n,d.w*.9,0,7);c.fill()});
-  c.globalCompositeOperation='source-over';
-  each(w=>stroke(w*.85,`rgba(10,30,45,${.16*(1-melt)})`)); // wet glass is a touch darker
-  if(melt<.3){
-   live.forEach(s=>{path(s,L-s.from,s.w*.42);stroke(1,'rgba(255,255,255,.65)')});
-   live.forEach((s,i)=>{const p=s.pts[0];drop(c,p[0]+s.w*.75,p[1]+rnd(i)*s.w,1+rnd(i+2)*1.6)});
-   wet.forEach(d=>drop(c,d.x,d.y+d.n,d.w*.7));
-   c.fillStyle='rgba(250,253,255,.9)';
-   live.forEach(s=>{const head=L-s.from;c.beginPath();for(const f of s.crust){if(f.at>head)continue;c.moveTo(f.x+f.r,f.y);c.arc(f.x,f.y,f.r,0,7)}c.fill()});
-   const tip=live[live.length-1];
-   if(tip&&written<1){const i=Math.max(0,tip.at.findIndex(a=>a>=L-tip.from)),p=tip.pts[i<0?tip.pts.length-1:i];glow(p[0],p[1],tip.w*2.2,.75)}
-   c.fillStyle='#fff';c.font='14px serif';
-   for(let i=0;i<10;i++){c.globalAlpha=Math.max(0,Math.sin(time*2.5+i*2))**3;c.fillText('✦',i%2?W*(.03+rnd(i)*.12):W*(.82+rnd(i)*.12),rnd(i+4)*H)}
-   c.globalAlpha=1;
-  }
-  // the visitor's finger wipes the glass, which slowly fogs over again
-  c.globalCompositeOperation='destination-out';
-  const now=performance.now();
-  while(wipes.length&&now-wipes[0].t>3500)wipes.shift();
-  for(const p of wipes){
-   const a=1-(now-p.t)/3500;
-   for(const [w,o] of[[46,.22],[26,.6]]){c.lineWidth=w;c.strokeStyle=`rgba(0,0,0,${a*o})`;c.beginPath();c.moveTo(p.x0,p.y0);c.lineTo(p.x+.1,p.y);c.stroke()}
-  }
-  c.globalCompositeOperation='source-over';
-  if(!time)return;
-  // cold air: a breath cloud rising every few seconds, and drifting ice dust
-  const breath=(time%3.2)/3.2;
-  for(let i=0;i<5;i++)glow(W*(.3+rnd(i)*.4)+(rnd(i+7)-.5)*W*.6*breath,H*(1.02-breath*(.25+rnd(i+3)*.25)),W*(.12+breath*.35),.2*Math.sin(breath*Math.PI)*(1-melt));
-  c.fillStyle='#fff';
-  for(let i=0;i<60;i++){c.globalAlpha=(.3+rnd(i+2)*.6)*(1-melt);c.beginPath();c.arc((rnd(i)*W+Math.sin(time+i)*14)%W,(rnd(i+1)*H+time*(10+rnd(i+4)*22))%H,.5+rnd(i+6)*1.4,0,7);c.fill()}
-  for(let i=flakes.length;i--;){const f=flakes[i],age=(now-f.t)/700;if(age>1){flakes.splice(i,1);continue}
-   c.globalAlpha=1-age;c.beginPath();c.arc(f.x+f.dx*age,f.y+f.dy*age+30*age*age,2.2*(1-age),0,7);c.fill()}
-  c.globalAlpha=1;
- }
- function glow(x,y,r,a){
-  const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(240,248,255,${a})`);g.addColorStop(1,'rgba(240,248,255,0)');
-  c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);
- }
- resize();
- ice.onload=paintBase;
- ice.onerror=()=>{ice.onerror=null;ice.src='https://d2ol7oe51mr4n9.cloudfront.net/user_3NhToTfLSsdV0wcH5ftIoeP9eqS/1502192d-30fc-4f6a-9f21-fbdb9f95bd68.jpg'};
- ice.src='frost-crystals.jpg';
- const wipe=(x0,y0,x,y)=>wipes.push({x0,y0,x,y,t:performance.now()});
- const burst=(x,y)=>{for(let i=0;i<18;i++)flakes.push({x,y,dx:Math.cos(i)*(20+rnd(i)*50),dy:Math.sin(i)*(20+rnd(i+1)*50),t:performance.now()})};
- return{draw,resize,wipe,burst};
-}
-
-// Entrance: hold scroll until the greeting is written and the frost has melted
-const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Entrance: play loading.mp4, then dissolve its empty frost frame into the owl
+const film=load.querySelector('video'),warm=$('#warm'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let seen=performance.getEntriesByType('navigation')[0]?.type==='back_forward';
-try{seen=seen||sessionStorage.getItem('entered-frost2')}catch(e){}
-function unlock(){load.remove();document.body.classList.remove('loading');lenis.start()}
+try{seen=seen||sessionStorage.getItem('entered-film')}catch(e){}
+const block=e=>e.preventDefault();
+function unlock(){load.remove();warm.remove();document.body.classList.remove('loading');lenis.start()}
 if(seen)unlock();
 else{
  lenis.stop();scrollTo(0,0);
- const glass=frostWindow(load.querySelector('canvas'),vids[0]),began=performance.now(),WRITE=3.8;
- let ready=false,leftAt=0,finger=null,moved=0,wipedAt=-1e4;
- const image=src=>new Promise(done=>{const i=new Image();i.onload=i.onerror=done;i.src=src});
- Promise.all([firstFrame,image('profile.jpg'),image('lace-full.png')]).then(()=>ready=true);
- const leave=now=>{
-  if(leftAt)return;
-  leftAt=now;load.classList.add('leaving');
-  try{sessionStorage.setItem('entered-frost2','1')}catch(e){}
-  if(calm){load.style.transition='opacity .8s';load.style.opacity=0}
- };
- const tick=()=>{
-  const now=performance.now(),t=(now-began)/1000;
-  // wiping holds the window a little longer (never past 9s)
-  if(t>=9||(!finger&&now-wipedAt>900&&(t>=5||(ready&&t>=Math.max(2.5,calm?0:WRITE+.4)))))leave(now);
-  const m=leftAt?Math.min(1,(now-leftAt)/(calm?850:1500)):0,e=m*m*(3-2*m);
-  glass.draw(calm||leftAt?1:Math.min(1,Math.max(0,t-.25)/WRITE),calm?0:e,calm?0:t);
-  if(!calm)load.querySelector('canvas').style.opacity=1-e**2;
-  if(m===1){gsap.ticker.remove(tick);removeEventListener('resize',glass.resize);unlock()}
- };
- gsap.ticker.add(tick);addEventListener('resize',glass.resize);
- // drag to wipe the glass, tap to skip
- load.addEventListener('pointerdown',e=>{finger=[e.clientX,e.clientY];moved=0;load.setPointerCapture(e.pointerId)});
- load.addEventListener('pointermove',e=>{
-  if(!finger)return;
-  moved+=Math.hypot(e.clientX-finger[0],e.clientY-finger[1]);
-  if(moved>10){glass.wipe(...finger,e.clientX,e.clientY);wipedAt=performance.now()}
-  finger=[e.clientX,e.clientY];
- });
- load.addEventListener('pointerup',e=>{
-  if(finger&&moved<=10&&performance.now()-began>500){glass.burst(e.clientX,e.clientY);leave(performance.now())}
-  finger=null;
- });
- load.addEventListener('pointercancel',()=>finger=null);
+ ['touchmove','wheel'].forEach(t=>load.addEventListener(t,block,{passive:false}));
+ let leaving=false,fading=false,stuck;
+ function fade(){
+  if(fading)return;
+  fading=true;leaving=true;
+  try{sessionStorage.setItem('entered-film','1')}catch(e){}
+  const done=()=>{film.pause();film.removeAttribute('src');film.load();unlock()};
+  const t={duration:.9,ease:'power2.inOut'};
+  if(!calm){
+   gsap.fromTo(vids[0],{scale:1.04,filter:'blur(6px)'},{scale:1,filter:'blur(0px)',clearProps:'transform,filter,scale',...t});
+   gsap.to(warm,{opacity:0,...t});
+  }else warm.style.display='none';
+  gsap.to(load,{opacity:0,...t,onComplete:done});
+ }
+ // give the owl frame a moment to be ready, so there is never a blank flash
+ function leave(){
+  if(leaving)return;
+  leaving=true;
+  Promise.race([firstFrame,new Promise(r=>setTimeout(r,1500))]).then(fade);
+ }
+ // no playback: hold the poster or first frame briefly, then carry on
+ const hold=()=>stuck??=setTimeout(leave,3000);
+ if(calm){film.pause();film.style.visibility='hidden';leave()}
+ else{
+  film.muted=true;
+  film.addEventListener('timeupdate',()=>{if(film.duration&&film.currentTime>=film.duration-.9)leave()});
+  film.addEventListener('ended',leave);
+  film.addEventListener('error',hold);
+  film.addEventListener('playing',()=>{clearTimeout(stuck);stuck=null});
+  if(film.error||film.networkState===3)hold();
+  else film.play().catch(hold);
+  load.addEventListener('click',leave);
+  setTimeout(fade,10000);
+ }
 }
 const st=ScrollTrigger.create({trigger:'#film',start:'top top',end:()=>'+='+innerHeight*8,pin:true,invalidateOnRefresh:true});
 
