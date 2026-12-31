@@ -47,25 +47,6 @@ em{font-style:italic;font-size:1.08em}
 .btn:hover{background:rgba(185,151,91,.35)}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 
-/* works: inside the frame */
-#works{grid-template-rows:auto minmax(0,1fr);align-content:stretch;padding-bottom:32px}
-#works .glass{grid-column:1/-1;padding:16px;display:flex;flex-direction:column;gap:12px}
-.switch{display:flex;justify-content:center;align-items:center;gap:8px;min-height:28px;letter-spacing:.14em;cursor:pointer}
-.switch input{appearance:none;width:32px;height:18px;border-radius:99px;border:1px solid var(--gold);position:relative;cursor:pointer;flex:none}
-.switch input::after{content:"";position:absolute;width:12px;height:12px;top:2px;left:2px;border-radius:50%;background:var(--gold);transition:.25s}
-.switch input:checked{background:var(--gold)}
-.switch input:checked::after{left:16px;background:var(--ivory)}
-.arch{flex:1;min-height:0;position:relative;overflow:hidden;border:1px solid var(--gold);border-radius:50% 50% 4px 4px/16% 16% 4px 4px;background:var(--ivory)}
-.arch iframe{position:absolute;top:0;left:0;width:200%;height:200%;border:0;transform:scale(.5);transform-origin:top left}
-.off{position:absolute;inset:0;display:none;place-content:center;padding:16px}
-.arch.isoff iframe{display:none}.arch.isoff .off{display:grid}
-.tags{display:flex;gap:8px;overflow-x:auto;flex:none;padding:2px;scrollbar-width:none;overscroll-behavior-x:contain}
-.tags .btn{flex:none;white-space:nowrap;min-height:34px;font-size:.62rem}
-.tags .btn[aria-pressed=true]{background:var(--gold);color:var(--ivory)}
-.row{display:flex;justify-content:space-between;gap:8px}
-.row .btn{min-width:40px}
-#works.hold .glass{animation-play-state:paused;border-color:var(--gold)}
-
 /* other works: book pages */
 #socials{perspective:900px}
 #socials .glass{padding:40px 8px;background:rgba(255,248,232,.45)}
@@ -109,31 +90,58 @@ footer .btn{display:inline-flex;margin-top:32px}
  .sec{padding-top:60px;padding-bottom:24px}
  h1,h2{margin-top:4px;font-size:3.5rem}
  header::after{margin-top:4px}
- #works .glass{padding:12px;gap:8px}
 }
-/* lace */
-:root{--lace:url("lace-frame.png")}
-.sec .glass.lace{grid-column:1/-1;justify-self:center;width:min(calc(100% + 24px),calc((100cqh - 230px) * .75));aspect-ratio:3/4;position:relative;padding:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;transform-origin:50% 0;animation:sway 9s ease-in-out infinite}
+/* works: canvas inside the video's gold frame (positioned by fit()) */
+video{transform-origin:50% 49%;transition:opacity 0s .5s,transform .9s}
+video.on{transition:opacity .5s,transform .9s}
+#works{display:block;padding:0;max-width:none}
+#works header{position:absolute;left:0;right:0;bottom:calc(100% - var(--top) - 1px);z-index:2}
+#works header::after{display:none}
+#works h2{font-size:2.75rem;margin:0}
+#works .glass{position:absolute;left:var(--left);top:var(--top);width:var(--w);height:var(--h);padding:10px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;background:rgba(255,246,220,.88);border:0;border-radius:2px;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 26px 8px rgba(255,205,105,.55),0 0 22px 4px rgba(255,214,130,.45);animation:none}
+#works .eye{font-size:.56rem;letter-spacing:.2em;white-space:nowrap}
+.switch{display:flex;align-items:center;gap:6px;font-size:.54rem;letter-spacing:.1em;min-height:20px;white-space:nowrap;cursor:pointer}
+.switch input{appearance:none;width:28px;height:16px;border-radius:99px;border:1px solid var(--gold);position:relative;flex:none;cursor:pointer}
+.switch input::after{content:"";position:absolute;width:10px;height:10px;top:2px;left:2px;border-radius:50%;background:var(--gold);transition:.25s}
+.switch input:checked{background:var(--gold)}
+.switch input:checked::after{left:14px;background:var(--ivory)}
+.mirror{flex:1;min-height:0;width:100%;display:grid;place-items:center;container-type:size}
+.oval{position:relative;height:min(100cqh,38vh,140.6cqw);aspect-ratio:600/844}
+.oval>img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 3px 6px rgba(98,70,30,.35))}
+.arch{position:absolute;left:16%;top:19.5%;width:68%;height:64.6%;overflow:hidden;clip-path:ellipse(50% 50%);border-radius:50%;background:var(--ivory)}
+.arch iframe{position:absolute;top:0;left:0;width:200%;height:200%;border:0;transform:scale(.5);transform-origin:top left}
+.off{position:absolute;inset:0;display:none;place-content:center;text-align:center;padding:8px;line-height:1.3}
+.arch.isoff iframe{display:none}.arch.isoff .off{display:grid}
+.tags{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:8px 16px;width:100%;padding:0 4px}
+.link{border:0;background:none;text-align:left;cursor:pointer;color:var(--ink);font:600 10px/14px var(--sans);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.link[aria-pressed=true]{color:#8a662a}
+.link[aria-pressed=true]::before{content:"✦ "}
+.row{display:flex;justify-content:space-between;gap:6px;width:100%}
+.row .btn{min-height:28px;min-width:32px;padding:4px 10px;font-size:.56rem;letter-spacing:.1em;white-space:nowrap}
+#works.hold .glass{outline:1px solid var(--gold)}
+/* about: one piece of hanging fabric */
+:root{--lace:none}
+.sec .glass.lace{grid-column:1/-1;justify-self:center;width:min(calc(100% + 24px),calc((100cqh - 230px) * .75));aspect-ratio:3/4;position:relative;padding:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;transform-origin:50% 0;animation:sway 8s ease-in-out infinite}
 .sec.show .glass.lace{filter:none}
+#about header{transform-origin:50% 0;animation:sway 8s ease-in-out infinite}
 @keyframes sway{0%,100%{rotate:-.7deg;translate:0 0}50%{rotate:.7deg;translate:0 -5px}}
-.lace::before,.lace::after{content:"";position:absolute;pointer-events:none}
-.lace::before{inset:12.5% 18%;background:rgba(255,248,236,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.lace::after{inset:0;background:var(--lace) center/100% 100% no-repeat;opacity:.95;filter:drop-shadow(0 2px 5px rgba(58,46,34,.45))}
+.lace::before{content:"";position:absolute;inset:12.5% 18%;pointer-events:none;background:linear-gradient(105deg,transparent 20%,rgba(120,95,60,.14) 36%,rgba(255,255,255,.3) 50%,rgba(120,95,60,.1) 68%,transparent 84%) 0 0/220% 100%,repeating-linear-gradient(0deg,rgba(255,255,255,.14) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(130,105,70,.07) 0 1px,transparent 1px 3px),rgba(255,248,236,.24);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:folds 7s ease-in-out infinite alternate}
+@keyframes folds{to{background-position:100% 0,0 0,0 0,0 0}}
+#cloth{position:absolute;left:-4%;top:0;width:108%;height:102%;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(58,46,34,.45))}
+/* contact: the round door */
+#contact .glass{grid-column:3/11;position:relative;border-radius:999px 999px 4px 4px;padding:64px 24px 32px;box-shadow:0 0 45px 12px rgba(235,194,112,.45)}
+#contact .btn{margin-top:12px;letter-spacing:.12em;padding-inline:8px}
+#contact p{margin-bottom:20px}
+@media(max-width:767px){#contact .glass{grid-column:2/12}}
+@container (max-height:700px){#contact .glass{padding-top:40px;padding-bottom:20px}}
 .inner{position:absolute;z-index:1;inset:15% 20.5%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;text-align:center;line-height:1.55;font-size:1rem;text-shadow:0 0 6px var(--ivory),0 0 12px var(--ivory)}
 #about .inner{text-align:left}
 .photo{flex:none;width:58px;height:72px;border-radius:50%;border:1px solid var(--gold);padding:3px;overflow:hidden;display:grid;place-items:center}
 .photo img{width:100%;height:100%;object-fit:cover;grid-area:1/1;border-radius:50%;filter:sepia(.3)}
-#contact .inner .btn{width:100%;padding-inline:4px;letter-spacing:.12em;text-shadow:none}
-/* small lace corners */
-#works .glass,#socials .glass{position:relative}
-#works .glass::before,#works .glass::after,#socials .glass::before,#socials .glass::after{content:"";position:absolute;width:38px;height:38px;background:var(--lace) 0 0/190px 253px no-repeat;pointer-events:none;opacity:.9;filter:drop-shadow(0 1px 2px rgba(58,46,34,.4))}
-#works .glass::before,#socials .glass::before{top:-6px;left:-6px}
-#works .glass::after,#socials .glass::after{bottom:-6px;right:-6px;background-position:100% 100%}
 @container (max-height:700px){
  .sec .glass.lace{width:min(calc(100% + 24px),calc((100cqh - 190px) * .75))}
  .inner{gap:8px;font-size:.92rem;line-height:1.4}
  .photo{width:40px;height:48px}
- #contact .inner .btn{min-height:34px;padding-block:4px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}#fx{display:none}}
 </style>
@@ -165,7 +173,7 @@ footer .btn{display:inline-flex;margin-top:32px}
    <!-- EDIT YOUR TEXT AND LINKS BELOW -->
    <section class="sec" id="about">
     <header><p class="eye">01 / 04</p><p class="eye">✧ Wanichester, a portfolio after dark</p><h1>About Me</h1></header>
-    <div class="glass lace"><div class="inner">
+    <div class="glass lace"><canvas id="cloth" aria-hidden="true"></canvas><div class="inner">
      <div class="photo"><span>W</span><img src="profile.jpg" alt="Portrait of Wanni" onerror="this.remove()"></div>
      <p>I'm Wanni, a <em>cognitive science</em> graduate who loves turning <em>odd ideas</em> into websites. I'm happiest making <em>little worlds</em> you can click, explore and get a bit lost in.</p>
      <button class="btn" data-i="1">See my works ↓</button>
@@ -173,14 +181,15 @@ footer .btn{display:inline-flex;margin-top:32px}
    </section>
 
    <section class="sec" id="works">
-    <header><p class="eye">02 / 04 · Selected websites</p><h2>All Works</h2></header>
-    <div class="glass">
+    <header><h2>All Works</h2></header>
+    <div class="glass canvas">
+     <p class="eye">02 / 04 · Selected websites</p>
      <label class="switch"><input type="checkbox" id="live" checked>Try websites inside the frame</label>
-     <div class="arch">
-      <iframe id="preview" title="Project preview" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
-      <div class="off"><h3 id="name"></h3><p>Preview is off</p></div>
-     </div>
-     <div class="tags" data-lenis-prevent><button class="btn" aria-pressed="false" data-url="https://wanichester96.github.io/paper-dollhouse/">Paper Dollhouse</button><button class="btn" aria-pressed="false" data-url="https://wanichester96.github.io/padawan-chocolate/">Padawan Chocolate</button><button class="btn" aria-pressed="false" data-url="https://wanichester96.github.io/matryoshka/">Matryoshka</button><button class="btn" aria-pressed="false" data-url="https://wanichester96.github.io/Knight/">Knight</button><button class="btn" aria-pressed="false" data-url="https://wanichester96.github.io/search-bob/">Search Bob</button><button class="btn" aria-pressed="false" data-url="https://wanichester96.github.io/coquette-unscrambler/">Coquette Unscrambler</button><button class="btn" aria-pressed="false" data-url="https://wanichester96.github.io/raon/">Raon</button><button class="btn" aria-pressed="false" data-url="https://wanichester96.github.io/lumon/index.html">Lumon</button><button class="btn" aria-pressed="false" data-url="https://wanichester96.github.io/gba-comptia/">GBA CompTIA</button></div>
+     <div class="mirror"><div class="oval">
+      <div class="arch"><iframe id="preview" title="Project preview" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe><div class="off"><h3 id="name"></h3><p>Preview is off</p></div></div>
+      <img id="ovalimg" src="oval-frame.png" alt="" onerror="this.onerror=null;this.src='https://d2ol7oe51mr4n9.cloudfront.net/user_3NhToTfLSsdV0wcH5ftIoeP9eqS/20937042-3a1e-4d10-9a61-1b3927901ccb.png'">
+     </div></div>
+     <div class="tags"><button class="link" aria-pressed="false" data-url="https://wanichester96.github.io/paper-dollhouse/">Paper Dollhouse</button><button class="link" aria-pressed="false" data-url="https://wanichester96.github.io/padawan-chocolate/">Padawan Chocolate</button><button class="link" aria-pressed="false" data-url="https://wanichester96.github.io/matryoshka/">Matryoshka</button><button class="link" aria-pressed="false" data-url="https://wanichester96.github.io/Knight/">Knight</button><button class="link" aria-pressed="false" data-url="https://wanichester96.github.io/search-bob/">Search Bob</button><button class="link" aria-pressed="false" data-url="https://wanichester96.github.io/coquette-unscrambler/">Coquette Unscrambler</button><button class="link" aria-pressed="false" data-url="https://wanichester96.github.io/raon/">Raon</button><button class="link" aria-pressed="false" data-url="https://wanichester96.github.io/lumon/index.html">Lumon</button><button class="link" aria-pressed="false" data-url="https://wanichester96.github.io/gba-comptia/">GBA CompTIA</button></div>
      <div class="row">
       <button class="btn" data-step="-1" aria-label="Previous project">‹</button>
       <a class="btn" id="open" target="_blank" rel="noopener">Open full website ↗</a>
@@ -197,13 +206,13 @@ footer .btn{display:inline-flex;margin-top:32px}
 
    <section class="sec" id="contact">
     <header><p class="eye">04 / 04 · Say hello</p><h2>Contact Me</h2></header>
-    <div class="glass lace"><div class="inner">
+    <div class="glass">
      <span class="spark" style="top:8%;left:-6%">✦</span><span class="spark" style="top:30%;right:-7%;animation-delay:-.8s">✦</span><span class="spark" style="bottom:12%;left:-8%;animation-delay:-1.6s">✧</span><span class="spark" style="top:-5%;right:18%;animation-delay:-1.2s">✧</span>
      <p>Knock on the round door. I'd love to hear your idea.</p>
      <a class="btn" href="https://wa.me/wanichester?s=p" target="_blank" rel="noopener">WhatsApp me</a>
      <a class="btn" href="mailto:syafawanniazmi@gmail.com">Email me</a>
      <a class="btn" href="tel:+601123112125">Call +60 11 2311 2125</a>
-    </div></div>
+    </div>
    </section>
    <footer><p>© 2026 Wanichester. All rights reserved.</p><button class="btn" id="top">Back to top ↑</button></footer>
   </div>
@@ -217,12 +226,12 @@ footer .btn{display:inline-flex;margin-top:32px}
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
 <script>
 const lace=new Image();
-lace.onerror=()=>document.documentElement.style.setProperty('--lace','url("https://d2ol7oe51mr4n9.cloudfront.net/user_3NhToTfLSsdV0wcH5ftIoeP9eqS/a0e950c1-5a9f-499b-8b8d-8d1a9fabb08d.png")');
+lace.onerror=()=>{lace.onerror=null;lace.src='https://d2ol7oe51mr4n9.cloudfront.net/user_3NhToTfLSsdV0wcH5ftIoeP9eqS/a0e950c1-5a9f-499b-8b8d-8d1a9fabb08d.png'};
 lace.src='lace-frame.png';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const vids=$$('video'),load=$('#load');
 // [show, hide] as a fraction of total scroll, timed to the footage
-const ranges={about:[.15,.238],works:[.41,.497],socials:[.662,.745],contact:[.84,.945]};
+const ranges={about:[.15,.238],works:[.425,.497],socials:[.662,.745],contact:[.84,.945]};
 const stops=[.19,.46,.71,.89];
 // share of each chapter used to play its clip; the rest holds the last frame under the panel
 const playFor=[1,.7,.8,1];
@@ -266,13 +275,10 @@ function render(){
 }
 function pick(n){
  project=(n+tags.length)%tags.length;render();
- const t=tags[project],row=t.parentNode;
- row.scrollTo({left:t.offsetLeft-row.offsetLeft-(row.clientWidth-t.offsetWidth)/2,behavior:'smooth'});
-}
+ }
 tags.forEach((b,n)=>b.onclick=()=>pick(n));
 $$('[data-step]').forEach(b=>b.onclick=()=>pick(project+ +b.dataset.step));
 live.onchange=render;render();
-$('.tags').addEventListener('wheel',e=>{e.preventDefault();e.currentTarget.scrollLeft+=e.deltaX+e.deltaY},{passive:false});
 // Hold the panel while it is being used
 const hold=()=>held=true;
 panel.addEventListener('pointerenter',hold);panel.addEventListener('pointerdown',hold);
@@ -281,6 +287,30 @@ addEventListener('pointerdown',e=>{if(!panel.contains(e.target))held=false},true
 addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement===preview)hold()}));
 $('#top').onclick=()=>lenis.scrollTo(0,{duration:2});
 
+// Keep the canvas inside the gold frame's opening, zooming clip2 slightly for room
+function fit(){
+ const s=$('.stage'),W=s.clientWidth,H=s.clientHeight,k=Math.max(W/720,H/1280),vw=720*k,vh=1280*k;
+ const z=Math.max(1,Math.min(innerWidth<768?1.12:1.2,W/(.83*vw)));
+ const w=.59*vw*z,mid=H/2-.01*vh,top=Math.max(125,mid-.27*vh*z),bottom=Math.min(H-24,mid+.27*vh*z),el=$('#works');
+ for(const [n,v] of [['left',(W-w)/2],['top',top],['w',w],['h',bottom-top]])el.style.setProperty('--'+n,v+'px');
+ el.dataset.z=z;
+}
+addEventListener('resize',fit);fit();
+// Lace drawn in thin strips so it ripples like cloth, with drifting fold shadows
+const cloth=$('#cloth'),c=cloth.getContext('2d');
+function drape(t){
+ const d=Math.min(devicePixelRatio,2),w=Math.round(cloth.clientWidth*d),h=Math.round(cloth.clientHeight*d);
+ if(!lace.naturalWidth||!w)return;
+ if(cloth.width!==w||cloth.height!==h){cloth.width=w;cloth.height=h}
+ c.clearRect(0,0,w,h);
+ const n=70,lw=w/1.08,lh=h/1.02,sh=lace.naturalHeight/n;
+ for(let i=0;i<n;i++){const f=i/n,x=Math.sin(f*7-t*1.7)*lw*.014*(.3+f);
+  c.drawImage(lace,0,i*sh,lace.naturalWidth,sh,(w-lw)/2+x,f*lh+Math.sin(t*1.3+f*4)*d*1.5,lw,lh/n+1)}
+ c.globalCompositeOperation='source-atop';
+ const g=c.createLinearGradient(0,0,w,h*.25),o=(t*.05)%.25;
+ for(let k=0;k<=1;k+=.125)g.addColorStop(Math.min(1,Math.max(0,k+o-.125)),Math.round(k*8)%2?'rgba(110,85,50,.22)':'rgba(255,255,255,.08)');
+ c.fillStyle=g;c.fillRect(0,0,w,h);c.globalCompositeOperation='source-over';
+}
 const amb=$('#amb').getContext('2d'),fx=$('#fx'),f=fx.getContext('2d');
 const size=()=>{fx.width=fx.clientWidth;fx.height=fx.clientHeight};
 addEventListener('resize',size);size();
@@ -298,6 +328,8 @@ gsap.ticker.add(time=>{
   const target=Math.min(t/playFor[i],1)*(v.duration-.05);
   if(Math.abs(v.currentTime-target)>.02)v.currentTime=target;
  }
+ if($('#about').classList.contains('show'))drape(time);
+ vids[1].style.transform=$('#works').classList.contains('show')?`scale(${$('#works').dataset.z})`:'';
  if(v.readyState>1){amb.globalAlpha=.1;amb.drawImage(v,0,0,36,64)}
  for(const id in ranges){
   const el=document.getElementById(id);let on=p>=ranges[id][0]&&p<ranges[id][1];
