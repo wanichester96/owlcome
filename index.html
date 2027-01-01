@@ -27,6 +27,16 @@ video.on{opacity:1;z-index:2;transition:opacity .5s}
 .sec{position:absolute;top:0;bottom:0;left:0;right:0;margin:auto;max-width:560px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:16px;row-gap:12px;align-content:center;padding:64px 24px 40px;pointer-events:none}
 @media(min-width:768px){.sec{padding-inline:48px}}
 
+ /* video cropped */
+ @media (min-width: 768px) {
+  .stage { overflow: hidden; background: #efe6d8; }
+  .stage video {
+    width: calc(100% + 4px);
+    height: calc(100% + 4px);
+    margin: -2px;
+    object-fit: cover;
+  }
+}
 /* title cards */
 header{grid-column:1/-1;position:relative;isolation:isolate;text-align:center;color:var(--ivory);text-shadow:0 1px 3px var(--shade),0 0 22px var(--shade)}
 header::before{content:"";position:absolute;inset:-28px -16px;z-index:-1;background:radial-gradient(closest-side,rgba(58,46,34,.55),transparent)}
