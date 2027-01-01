@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Wanichester, a portfolio </title>
+<title>Wanichester, a portfolio</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
 :root{--ivory:#FFF8EC;--ink:#3A2E22;--gold:#B9975B;--shade:rgba(58,46,34,.75);--serif:'Cormorant Garamond',Georgia,serif;--sans:Manrope,system-ui,sans-serif}
@@ -215,13 +215,30 @@ nav.liquid.day{color:var(--ink);text-shadow:none;background:rgba(185,151,91,.18)
  .wash{display:none}
  video.fb{width:min(100%,56.25cqh)}
  .sec{left:50%;top:50%;right:auto;bottom:auto;margin:0;padding:0;max-width:none;transform:translate(-50%,-50%)}
- #about{width:34%;padding:0}
+ #about{left:83%;top:52%;width:25%;padding:0}
  #works{width:30%;height:76%;padding:0}
  #socials{width:46%}
- #contact{width:40%}
+ #contact{left:50%;top:54%;width:56%;overflow:visible}
  h2{font-size:clamp(2.5rem,min(7cqw,12cqh),6.5rem)}
  #works h2{font-size:2.75rem}
  .link{white-space:normal}
+ /* about: everything scales with the lace panel so it fits the parchment */
+ .lace{width:min(100%,calc((100cqh - 100px) * .68));container-type:inline-size}
+ #about .inner{inset:9% 13%;gap:2.2cqw;font-size:clamp(9px,4.1cqw,1rem);line-height:1.4}
+ #about h1{font-size:14cqw;margin-top:0}
+ #about .eye{font-size:clamp(7px,2.5cqw,.65rem);letter-spacing:.2em}
+ #about .btn{min-height:0;padding:2cqw 4cqw;font-size:clamp(8px,2.8cqw,.7rem)}
+ #about .photo{width:clamp(30px,15cqw,64px);height:auto;aspect-ratio:1/1;border-radius:50%}
+ #about .photo img{aspect-ratio:1/1;min-height:0;object-fit:cover;border-radius:50%}
+ /* contact: full width, dark brown on the ivory glow */
+ #contact .magic,#contact .knock,#contact .orbs{width:100%;max-width:none}
+ #contact .magic{gap:min(32px,3cqh)}
+ #contact .orbs{display:flex;justify-content:center;gap:2rem;overflow:visible;--orb:min(84px,13cqh)}
+ #contact header,#contact h2,#contact .eye,#contact .knock,#contact small,footer p{color:#4a2f1d;text-shadow:none}
+ #contact header::before{display:none}
+ #contact.show .knock{animation:none}
+ #contact .orb{color:#4a2f1d;border-color:rgba(74,47,29,.55)}
+ #contact .orb svg{filter:none}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}#fx{display:none}}
 </style>
@@ -552,13 +569,14 @@ gsap.matchMedia().add({calm:'(prefers-reduced-motion: reduce)',full:'(prefers-re
 
 // Contact: text glows in, then the bubbles pop from the wand glow. Total scroll = 8 screens.
 const POP=.882; // raise or lower to match the end of the wand swirl
-gsap.matchMedia().add({calm:'(prefers-reduced-motion: reduce)',full:'(prefers-reduced-motion: no-preference)'},ctx=>{
- const calm=ctx.conditions.calm,pops=$$('.pop'),soft=pops.map(()=>({blur:calm?0:8})),from=.84,span=.105;
+const CONTACT_AT=.85; // desktop: contact waits for the final 15% of the scroll
+gsap.matchMedia().add({calm:'(prefers-reduced-motion: reduce)',full:'(prefers-reduced-motion: no-preference)',desk:'(min-width:768px) and (min-aspect-ratio:4/5)'},ctx=>{
+ const calm=ctx.conditions.calm,desk=ctx.conditions.desk,pops=$$('.pop'),soft=pops.map(()=>({blur:calm?0:8})),from=desk?CONTACT_AT:.84,span=.945-from;
  const paint=()=>pops.forEach((el,n)=>el.style.filter=soft[n].blur>.05?`blur(${soft[n].blur}px)`:'none');
  const tl=gsap.timeline({defaults:{ease:'none'},onUpdate:paint,scrollTrigger:{start:()=>innerHeight*8*from,end:()=>innerHeight*8*(from+span),scrub:.5,invalidateOnRefresh:true}});
  tl.fromTo('.knock',{opacity:0,y:calm?0:14},{opacity:1,y:0,duration:.022},.004);
  pops.forEach((el,n)=>{
-  const at=POP-from+n*.006; // WhatsApp first, then Email
+  const at=(desk?Math.max(POP,from+.012):POP)-from+n*.006; // WhatsApp first, then Email
   if(calm){tl.fromTo(el,{autoAlpha:0},{autoAlpha:1,duration:.02},at);return}
   const toCentre=()=>el.parentNode.clientWidth/2-(el.offsetLeft+el.offsetWidth/2),stars=el.querySelectorAll('i');
   tl.fromTo(el,{autoAlpha:0,scale:0,x:toCentre,y:30},{autoAlpha:1,scale:1.15,x:0,y:0,duration:.017,ease:'sine.out'},at)
@@ -567,7 +585,7 @@ gsap.matchMedia().add({calm:'(prefers-reduced-motion: reduce)',full:'(prefers-re
    .fromTo(stars,{x:0,y:0},{x:i=>[-48,46,-36,40][i],y:i=>[-40,-34,34,42][i],duration:.022,ease:'power2.out'},at+.008)
    .to(stars,{keyframes:{opacity:[0,1,0]},duration:.022},at+.008);
  });
- tl.to('.magic',{autoAlpha:0,duration:.01},.095).set({},{},span);
+ tl.to('.magic',{autoAlpha:0,duration:.01},span-.01).set({},{},span);
  paint();
 });
 
@@ -682,7 +700,7 @@ gsap.ticker.add(time=>{
  vids[1].style.transform=$('#works').classList.contains('show')?`scale(${$('#works').dataset.z})`:'';
  if(v.readyState>1){amb.globalAlpha=.1;amb.drawImage(v,0,0,36,64);if(deskQuery.matches)frameColour()}
  for(const id in ranges){
-  const el=document.getElementById(id);let on=p>=ranges[id][0]&&p<ranges[id][1];
+  const el=document.getElementById(id);let on=p>=(id==='contact'&&deskQuery.matches?CONTACT_AT:ranges[id][0])&&p<ranges[id][1];
   if(id==='works'){
    if(p<.375||p>=.5)held=false;
    on=on||held;el.classList.toggle('hold',held);
