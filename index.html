@@ -215,7 +215,7 @@ nav.liquid.day{color:var(--ink);text-shadow:none;background:rgba(185,151,91,.18)
  .wash{display:none}
  video.fb{width:min(100%,56.25cqh)}
  .sec{left:50%;top:50%;right:auto;bottom:auto;margin:0;padding:0;max-width:none;transform:translate(-50%,-50%)}
- #about{left:83%;top:52%;width:25%;padding:0}
+ #about{left:59.5%;top:56%;width:23%;padding:0;transform:translate(-50%,-50%)}
  #works{width:30%;height:76%;padding:0}
  #socials{width:46%}
  #contact{left:50%;top:54%;width:56%;overflow:visible}
@@ -224,12 +224,13 @@ nav.liquid.day{color:var(--ink);text-shadow:none;background:rgba(185,151,91,.18)
  .link{white-space:normal}
  /* about: everything scales with the lace panel so it fits the parchment */
  .lace{width:min(100%,calc((100cqh - 100px) * .68));container-type:inline-size}
- #about .inner{inset:9% 13%;gap:2.2cqw;font-size:clamp(9px,4.1cqw,1rem);line-height:1.4}
+ #about .inner{inset:5% 13%;gap:2.2cqw;font-size:clamp(9px,4.1cqw,1rem);line-height:1.4}
  #about h1{font-size:14cqw;margin-top:0}
  #about .eye{font-size:clamp(7px,2.5cqw,.65rem);letter-spacing:.2em}
  #about .btn{min-height:0;padding:2cqw 4cqw;font-size:clamp(8px,2.8cqw,.7rem)}
- #about .photo{width:clamp(30px,15cqw,64px);height:auto;aspect-ratio:1/1;border-radius:50%}
- #about .photo img{aspect-ratio:1/1;min-height:0;object-fit:cover;border-radius:50%}
+ #about .inner,#about .inner>*{text-align:center}
+ #about .photo{box-sizing:border-box;width:72px;height:72px;min-width:72px;min-height:72px;flex:none;aspect-ratio:1/1;border-radius:50%}
+ #about .photo img{width:64px;height:64px;min-width:64px;aspect-ratio:1/1;object-fit:cover;border-radius:50%}
  /* contact: full width, dark brown on the ivory glow */
  #contact .magic,#contact .knock,#contact .orbs{width:100%;max-width:none}
  #contact .magic{gap:min(32px,3cqh)}
